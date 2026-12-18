@@ -50,4 +50,10 @@ class StoreLinkTest {
         StoreLink.normalize("https://example.org/store.pb") shouldBe "https://example.org/store.pb"
         StoreLink.normalize("https://example.org/store/") shouldBe "https://example.org/store/index.min.json"
     }
+
+    @Test
+    fun `github raw link resolves to the raw file`() {
+        StoreLink.normalize("https://github.com/keiyoushi/extensions/raw/repo/index.pb") shouldBe
+            "https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.pb"
+    }
 }

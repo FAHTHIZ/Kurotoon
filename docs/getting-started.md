@@ -3,7 +3,7 @@
 KuroToon ships with no content. You decide where your manga comes from.
 
 1. **Add an extension store.** Open **Me → Settings → Browse → Extension stores**, tap
-   **Add extension store** and paste the URL of a store you trust (it usually ends in `index.min.json`). Links of the form
+   **Add extension store** and paste the URL of a store you trust (it usually ends in `index.pb` or `index.min.json`). Links of the form
    `tachiyomi://add-repo?url=…` open KuroToon directly.
 2. **Install sources.** Pick the extensions you want from the list and tap **Install**. Android will ask
    you to allow installs from KuroToon the first time.

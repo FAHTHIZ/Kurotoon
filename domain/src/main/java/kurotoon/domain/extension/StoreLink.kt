@@ -11,9 +11,9 @@ object StoreLink {
     private const val INDEX = "index.min.json"
     private val ADD_REPO_SCHEMES = listOf("kurotoon", "mihon", "tachiyomi", "app.mihon")
 
-    // github.com/owner/repo, optionally followed by /tree/<branch> or /blob/<branch>/<path>
+    // github.com/owner/repo, optionally followed by /tree/<branch>, /blob/<branch>/<path> or /raw/<branch>/<path>
     private val GITHUB = Regex(
-        """^https?://(?:www\.)?github\.com/([^/]+)/([^/]+?)(?:\.git)?(?:/(tree|blob)/([^/]+)(/.*)?)?/?$""",
+        """^https?://(?:www\.)?github\.com/([^/]+)/([^/]+?)(?:\.git)?(?:/(tree|blob|raw)/([^/]+)(/.*)?)?/?$""",
     )
 
     fun normalize(input: String): String {
@@ -27,7 +27,7 @@ object StoreLink {
         GITHUB.matchEntire(link)?.let { match ->
             val (owner, repo, kind, branch, path) = match.destructured
             return when {
-                kind == "blob" && path.isNotEmpty() ->
+                (kind == "blob" || kind == "raw") && path.isNotEmpty() ->
                     "https://raw.githubusercontent.com/$owner/$repo/$branch$path"
                 else -> "https://raw.githubusercontent.com/$owner/$repo/${branch.ifEmpty { "repo" }}/$INDEX"
             }
