@@ -1,0 +1,187 @@
+> start app.kurotoon.dev
+> sleep 4
+> tapx Browse
+> tapx Extensions
+> sleep 4
+> tap Search
+  !! not found: Search
+  [shot 001_notfound] visible: ['Installed', 'MangaDex', 'Keiyoushi', 'Multi • 1.6.7', 'Mixed', 'Settings', 'Sources', 'Tags', 'Extensions', 'Migrate', 'Navigate up', 'MangaDex ', 'Reset', 'More options', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> type Webtoons
+> sleep 5
+> shot ext_webtoons
+  [shot 002_ext_webtoons] visible: ['None of your extension stores lists “MangaDex Webtoons”. Stores drop sites from time to time; add another store that has it, or install its APK from a file.', 'Add an extension store', 'Sources', 'Tags', 'Extensions', 'Migrate', 'Navigate up', 'MangaDex Webtoons', 'Reset', 'More options', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tapx Install
+  !! not found: Install
+  [shot 003_notfound] visible: ['None of your extension stores lists “MangaDex Webtoons”. Stores drop sites from time to time; add another store that has it, or install its APK from a file.', 'Add an extension store', 'Sources', 'Tags', 'Extensions', 'Migrate', 'Navigate up', 'MangaDex Webtoons', 'Reset', 'More options', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> sleep 15
+> tapif INSTALL
+> tapif Install
+> sleep 25
+> shot ext_webtoons_done
+  [shot 004_ext_webtoons_done] visible: ['None of your extension stores lists “MangaDex Webtoons”. Stores drop sites from time to time; add another store that has it, or install its APK from a file.', 'Add an extension store', 'Sources', 'Tags', 'Extensions', 'Migrate', 'Navigate up', 'MangaDex Webtoons', 'Reset', 'More options', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tapif Reset
+> tapif "Navigate up"
+> tap Search
+> type Asura
+> sleep 5
+> shot ext_asura
+  [shot 005_ext_asura] visible: ["Asuratoons (unoriginal) is hidden because it's marked 18+.", 'Allow 18+', 'English', 'Asura Scans', 'Keiyoushi', '1.6.72', 'Open in WebView', 'Install', 'Comic Asura', 'Keiyoushi', '1.6.7', 'Mixed', 'Open in WebView', 'Install', 'Sources', 'Tags', 'Extensions', 'Migrate', 'Navigate up', 'Asura', 'Reset', 'More options', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tapx Install
+> sleep 15
+> tapif INSTALL
+> tapif Install
+> sleep 25
+> shot ext_asura_done
+  [shot 006_ext_asura_done] visible: ['Tachiyomi: Comic Asura', 'Do you want to install this app?', 'CANCEL', 'INSTALL']
+> start app.kurotoon.dev
+> tapx Browse
+> tapx Sources
+> sleep 3
+> shot sources
+  [shot 007_sources] visible: ['Universal Search', 'One search across every installed source.', 'Multi', 'MangaDex', 'Popular', 'Latest', 'Multi', 'Pin', 'English', 'Asura Scans', 'Popular', 'Latest', 'English', 'Pin', 'MangaDex', 'Popular', 'Latest', 'English', 'Pin', 'Other', 'Local source', 'Popular', 'Latest', 'Other', 'Pin', 'Sources', 'Tags', 'Extensions', 'Migrate', 'Browse', 'Global search', 'Filter', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tap MangaDex
+> sleep 12
+> shot mangadex_popular
+  [shot 008_mangadex_popular] visible: ['Suterareta Moto Kishidanchou no Ossan, Henkyou de Shinguru Maza', 'Gakuen Ichi Kawaii Kouhai no Inochi no Onjin ni Nattara, Kayoizuma ni Natte Kankei o Semattekuru.', 'Ouritsu Academy no Saikyou de Taida na Mahoushi: Kyoushi wo Suru Koto ni Natta Kuzu Kizoku, Jitsu wa Saikyou Mahoushidan no "Eiyuu" Deshita', 'Dwarf no Saikyou Kenshi, Elf no Youjo ni Tensei Shite Mitame mo Saikyou ni Naru!', 'Hebizuka-san wa Senpai o Tabetai', 'Ma Mama Musou: Maou no Mama ni Amaemakuttara Saikyou ni! Saijaku Skill [Amaenbou] de Musou Shite Akugyaku Yuusha ni Fukushuu Shimasu', '"Ato de Oitsuku kara, Saki ni Ike!" to Itte Dungeon ni Nokori Gonen. Outo ni Modoru to Nazeka Taizainin ni Natteita node, Inkyo Suru Koto ni Shimasu. demo, Ketsubutsu-tachi ga Atsumattekuru ndesu kedo......', 'Kasou Slum de Garakuta o Shuuri Shiteita Tenseisha wa Arayuru Majutsu o [Saigen] shi, Sekai Saikou no Majutsushi e to Itaru: Genten Majutsu no Souzousha', 'Futari no Kyori no Hakari kata', 'Navigate up', 'MangaDex', 'Search', 'Display mode', 'More options', 'Popular', 'Latest', 'Alphabetic', 'Chapter uploaded at', 'Genre', 'Original language', 'Content rating', 'Publication demographic', 'Show all', 'Action', 'Adventure', "Boy's Love", 'Comedy']
+> tapx Latest
+> sleep 10
+> shot mangadex_latest
+  [shot 009_mangadex_latest] visible: ['Kurumizawa Yoshihiko no Gukou', 'Human Powder', 'The Great Cleric', 'MAD', 'Rin Wants To Protect Me', 'Tsuki ga Michibiku Isekai Douchuu', 'SSS-geup Jugeoya Saneun Hunter', 'Sotsugyou Album no Kanojotachi', 'Kaifuku Jutsushi no Yarinaoshi', 'Navigate up', 'MangaDex', 'Search', 'Display mode', 'More options', 'Popular', 'Latest', 'Alphabetic', 'Chapter uploaded at', 'Genre', 'Original language', 'Content rating', 'Publication demographic', 'Show all', 'Action', 'Adventure', "Boy's Love", 'Comedy']
+> tapxy 270 1000
+> sleep 12
+> shot mangadex_series
+  [shot 010_mangadex_series] visible: ['Cover', 'Kurumizawa Yoshihiko no Gukou', 'Tokiwa Yohira', 'Ongoing', ' • ', 'MangaDex (ALL)', 'Add to library', 'Add', '6 days', 'Tracking', 'Similar', 'WebView', "The year is 1971 and the once popular manga artist Kurumizawa is in a major slump. The pressure builds as each new submission is rejected. But one day, he meets a young, promising artist named Hata. When he sees Hata's wonderful work, Kurumizawa hatches a dark plan...", 'Alternative titles:', '• ', 'Kurumizawa Yoshihiko no Gukou', '• ', '来見沢善彦の愚行', '• ', "Kurumizawa's Folly", '• ', "Kurumizawa Yoshihiko's Folly", 'Less', 'Web Comic', 'Drama', 'Historical', 'Shounen', 'Japanese', '19 chapters', 'Newest', 'Filter', 'Navigate up', 'Download', 'Filter', 'More options', 'Start · Ch. 1', 'Start · Ch. 1']
+> tap "Add to library"
+> sleep 3
+> shot mangadex_added
+  [shot 011_mangadex_added] visible: ['Cover', 'Kurumizawa Yoshihiko no Gukou', 'Tokiwa Yohira', 'Ongoing', ' • ', 'MangaDex (ALL)', 'In library', '6 days', 'Tracking', 'Similar', 'WebView', "The year is 1971 and the once popular manga artist Kurumizawa is in a major slump. The pressure builds as each new submission is rejected. But one day, he meets a young, promising artist named Hata. When he sees Hata's wonderful work, Kurumizawa hatches a dark plan...", 'Alternative titles:', '• ', 'Kurumizawa Yoshihiko no Gukou', '• ', '来見沢善彦の愚行', '• ', "Kurumizawa's Folly", '• ', "Kurumizawa Yoshihiko's Folly", 'Less', 'Web Comic', 'Drama', 'Historical', 'Shounen', 'Japanese', '19 chapters', 'Newest', 'Filter', 'Navigate up', 'Download', 'Filter', 'More options', 'Start · Ch. 1', 'Start · Ch. 1']
+> tap Start
+> sleep 20
+> shot reader
+  [shot 012_reader] visible: ['Viewing full screen', 'To exit, swipe down from the top.', 'GOT IT']
+> tapxy 540 1200
+> sleep 2
+> shot reader_menu
+  [shot 013_reader_menu] visible: ['Navigate up', 'Kurumizawa Yoshihiko no Gukou', 'Vol.1 Ch.1 · 18 chapters left', 'Bookmark chapter', 'More options', 'Previous chapter', '80', '80', 'Next chapter', 'Chapters', 'Reading mode', 'Rotation', 'Crop borders', 'Auto-scroll', 'Sound', 'Settings']
+> tap Chapters
+> sleep 3
+> shot reader_chapters
+  [shot 014_reader_chapters] visible: ['Cover', 'Kurumizawa Yoshihiko no Gukou', 'Tokiwa Yohira', 'Ongoing', ' • ', 'MangaDex (ALL)', 'In library', '6 days', 'Tracking', 'Similar', 'WebView', "The year is 1971 and the once popular manga artist Kurumizawa is in a major slump. The pressure builds as each new submission is rejected. But one day, he meets a young, promising artist named Hata. When he sees Hata's wonderful work, Kurumizawa hatches a dark plan...", 'More', 'Web Comic', 'Drama', 'Historical', 'Psychological', 'Shounen', '19 chapters', 'Newest', 'Filter', 'New chapters usually every Friday & Sunday', '18', 'Ch.18', 'UP', 'Today', ' • ', '[pt-br] BruceTraduções', 'Download', '17', 'Ch.17', 'UP', 'Today', ' • ', '[pt-br] BruceTraduções', 'Download', '16', 'Ch.16', 'UP', 'Today', ' • ', '[pt-br] BruceTraduções', 'Download', 'Navigate up', 'Download', 'Filter', 'More options', 'Resume · Ch. 1', 'Resume · Ch. 1']
+> back
+> back
+> sleep 2
+> back
+> sleep 2
+> back
+> sleep 2
+> start app.kurotoon.dev
+> tapx Browse
+> tapx Sources
+> tap Webtoons.com
+  !! not found: Webtoons.com
+  [shot 015_notfound] visible: ['Universal Search', 'One search across every installed source.', 'Last used', 'MangaDex', 'Popular', 'Latest', 'Multi', 'Pin', 'Multi', 'MangaDex', 'Popular', 'Latest', 'Multi', 'Pin', 'English', 'Asura Scans', 'Popular', 'Latest', 'English', 'Pin', 'MangaDex', 'Popular', 'Latest', 'English', 'Pin', 'Other', 'Sources', 'Tags', 'Extensions', 'Migrate', 'Browse', 'Global search', 'Filter', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> sleep 12
+> shot webtoons_popular
+  [shot 016_webtoons_popular] visible: ['Universal Search', 'One search across every installed source.', 'Last used', 'MangaDex', 'Popular', 'Latest', 'Multi', 'Pin', 'Multi', 'MangaDex', 'Popular', 'Latest', 'Multi', 'Pin', 'English', 'Asura Scans', 'Popular', 'Latest', 'English', 'Pin', 'MangaDex', 'Popular', 'Latest', 'English', 'Pin', 'Other', 'Sources', 'Tags', 'Extensions', 'Migrate', 'Browse', 'Global search', 'Filter', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tapxy 270 1000
+> sleep 12
+> shot webtoons_series
+  [shot 017_webtoons_series] visible: ['Suterareta Moto Kishidanchou no Ossan, Henkyou de Shinguru Maza', 'Gakuen Ichi Kawaii Kouhai no Inochi no Onjin ni Nattara, Kayoizuma ni Natte Kankei o Semattekuru.', 'Ouritsu Academy no Saikyou de Taida na Mahoushi: Kyoushi wo Suru Koto ni Natta Kuzu Kizoku, Jitsu wa Saikyou Mahoushidan no "Eiyuu" Deshita', 'Dwarf no Saikyou Kenshi, Elf no Youjo ni Tensei Shite Mitame mo Saikyou ni Naru!', 'Hebizuka-san wa Senpai o Tabetai', 'Ma Mama Musou: Maou no Mama ni Amaemakuttara Saikyou ni! Saijaku Skill [Amaenbou] de Musou Shite Akugyaku Yuusha ni Fukushuu Shimasu', '"Ato de Oitsuku kara, Saki ni Ike!" to Itte Dungeon ni Nokori Gonen. Outo ni Modoru to Nazeka Taizainin ni Natteita node, Inkyo Suru Koto ni Shimasu. demo, Ketsubutsu-tachi ga Atsumattekuru ndesu kedo......', 'Kasou Slum de Garakuta o Shuuri Shiteita Tenseisha wa Arayuru Majutsu o [Saigen] shi, Sekai Saikou no Majutsushi e to Itaru: Genten Majutsu no Souzousha', 'Futari no Kyori no Hakari kata', 'Navigate up', 'MangaDex', 'Search', 'Display mode', 'More options', 'Popular', 'Latest', 'Alphabetic', 'Chapter uploaded at', 'Genre', 'Original language', 'Content rating', 'Publication demographic', 'Show all', 'Action', 'Adventure', "Boy's Love", 'Comedy']
+> tap "Add to library"
+  !! not found: Add to library
+  [shot 018_notfound] visible: ['Suterareta Moto Kishidanchou no Ossan, Henkyou de Shinguru Maza', 'Gakuen Ichi Kawaii Kouhai no Inochi no Onjin ni Nattara, Kayoizuma ni Natte Kankei o Semattekuru.', 'Ouritsu Academy no Saikyou de Taida na Mahoushi: Kyoushi wo Suru Koto ni Natta Kuzu Kizoku, Jitsu wa Saikyou Mahoushidan no "Eiyuu" Deshita', 'Dwarf no Saikyou Kenshi, Elf no Youjo ni Tensei Shite Mitame mo Saikyou ni Naru!', 'Hebizuka-san wa Senpai o Tabetai', 'Ma Mama Musou: Maou no Mama ni Amaemakuttara Saikyou ni! Saijaku Skill [Amaenbou] de Musou Shite Akugyaku Yuusha ni Fukushuu Shimasu', '"Ato de Oitsuku kara, Saki ni Ike!" to Itte Dungeon ni Nokori Gonen. Outo ni Modoru to Nazeka Taizainin ni Natteita node, Inkyo Suru Koto ni Shimasu. demo, Ketsubutsu-tachi ga Atsumattekuru ndesu kedo......', 'Kasou Slum de Garakuta o Shuuri Shiteita Tenseisha wa Arayuru Majutsu o [Saigen] shi, Sekai Saikou no Majutsushi e to Itaru: Genten Majutsu no Souzousha', 'Futari no Kyori no Hakari kata', 'Navigate up', 'MangaDex', 'Search', 'Display mode', 'More options', 'Popular', 'Latest', 'Alphabetic', 'Chapter uploaded at', 'Genre', 'Original language', 'Content rating', 'Publication demographic', 'Show all', 'Action', 'Adventure', "Boy's Love", 'Comedy']
+> sleep 3
+> back
+> sleep 2
+> back
+> sleep 2
+> start app.kurotoon.dev
+> tapx Browse
+> tapx Sources
+> tap "Asura Scans"
+> sleep 15
+> shot asura_popular
+  [shot 019_asura_popular] visible: ['Damn Reincarnation', 'Overgeared', 'The Legendary Hero is an Academy Honors Student', 'Space Cheon-ma 3077', 'Regressing as the Reincarnated Bastard of the Sword Clan', 'Level Up with the Gods', 'Murim Login', 'Reborn Rich', 'Absolute Domination', 'Navigate up', 'Asura Scans', 'Search', 'Display mode', 'More options', 'Popular', 'Latest', 'Latest Update', 'Popular', 'Status', 'Type', 'All', 'Ongoing', 'Completed', 'Hiatus', 'Dropped']
+> tapxy 270 1000
+> sleep 12
+> shot asura_series
+  [shot 020_asura_series] visible: ['Cover', 'Damn Reincarnation', 'Park Jungyeol/ wooden horse', 'Terapin Studio', 'Ongoing', ' • ', 'Asura Scans', 'Add to library', 'Add', 'Soon', 'Tracking', 'Similar', 'WebView', 'Rank: #1 • Rating: 9.57 • Bookmarks: 99.3K', 'Hamel, a warrior who traveled with his colleagues to exterminate the devil. Unfortunately, he died just before the battle with the devil started. "Yes." What the hell? He was reborn as the descendant of his fellow warrior, Vermouth. The descendant from the bloodline of the great Vermouth, Hamel. No, he was now Eugene Lionhart. "It was already enough with me having the delusion that I was a genius in my past life. But… this… It\'s… It\'s incomparable.\' From a dying body to a new body, he has the achievement that he did not have in his previous life. And, a reincarnation of an unknown origin, the reality of living together with the demons. Facing a new world where everything is questionable. The journey of the unfinished previous life begins with Eugene\'s body.', 'Alternative Titles:', 'Navigate up', 'Download', 'Filter', 'More options', 'Jump to where you left off', 'Start · Ch. 1', 'Start · Ch. 1']
+> tap "Add to library"
+> sleep 3
+> back
+> sleep 2
+> back
+> sleep 2
+> start app.kurotoon.dev
+> tapx Library
+> sleep 3
+> shot library
+  [shot 021_library] visible: ['Unread', 'Started', 'Downloaded', 'Bookmarked', 'Completed', 'Drama 1', 'Fantasy 1', 'Historical 1', 'Japanese 1', 'Manhwa 1', 'Kurumizawa Yoshihiko no Gukou', '19', 'Damn Reincarnation', '105', 'Library', 'Search', 'Filter', 'More options', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tap "More options"
+> tap "Group library by"
+> sleep 2
+> shot group_by
+  [shot 022_group_by] visible: ['Group library by', 'Your categories', 'Source', 'Publishing status', 'Nothing (one list)', 'Cancel']
+> tap Source
+> sleep 3
+> shot library_by_source
+  [shot 023_library_by_source] visible: ['Asura Scans', 'MangaDex', 'Unread', 'Started', 'Downloaded', 'Bookmarked', 'Completed', 'Drama 1', 'Fantasy 1', 'Historical 1', 'Japanese 1', 'Manhwa 1', 'Damn Reincarnation', '105', 'Library', 'Search', 'Filter', 'More options', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tapx Updates
+> sleep 3
+> shot updates
+  [shot 024_updates] visible: ['Not checked yet', 'Pull down or tap Check now to look for new chapters', 'Check now', 'No new chapters yet. New episodes of series in your library show up here', 'Updates', 'Filter', 'Release schedule', 'View Upcoming Updates', 'Update library', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tap "Release schedule"
+> sleep 3
+> shot schedule
+  [shot 025_schedule] visible: ['Mon', 'Tue', 'Wed', '1', 'Thu', 'Fri', '1', 'Sat', '1', 'Sun', '1', '1 series usually updates on Friday', 'Kurumizawa Yoshihiko no Gukou', '19', 'Kurumizawa Yoshihiko no Gukou', 'New today', 'Navigate up', 'Release schedule']
+> back
+> tapx Home
+> sleep 8
+> shot home
+  [shot 026_home] visible: ['Kurumizawa Yoshihiko no Gukou', 'Up next', 'Kurumizawa Yoshihiko no Gukou', 'Chapter 1', 'Resume', 'Out today', 'Series that usually update on Friday', 'See all', 'Kurumizawa Yoshihiko no Gukou', '19', 'Kurumizawa Yoshihiko no Gukou', 'New today', 'After I Saved the Cutest Underclassman at School, She Started Coming over like My Wife and Pushing for a Relationship', 'K', 'KuroToon', 'Search series…', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> scrollup
+> shot home_scrolled
+  [shot 027_home_scrolled] visible: ['Kurumizawa Yoshihiko no Gukou', '19', 'Kurumizawa Yoshihiko no Gukou', 'New today', 'Damn Reincarnation', 'Top on Asura Scans', 'Damn Reincarnation', 'Read now', 'Recently added', 'Saved to your library this month', 'Damn Reincarnation', 'Kurumizawa Yoshihiko no Gukou', 'K', 'KuroToon', 'Search series…', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> scrollup
+> shot home_scrolled2
+  [shot 028_home_scrolled2] visible: ['Damn Reincarnation', 'Top on Asura Scans', 'Damn Reincarnation', 'Read now', 'Recently added', 'Saved to your library this month', 'Damn Reincarnation', 'Damn Reincarnation', 'Today', 'Kurumizawa Yoshihiko no Gukou', 'Kurumizawa Yoshihiko no Gukou', 'Today', 'Asura Scans', 'Popular', 'Latest', 'See all', 'Damn Reincarnation', '1', 'Overgeared', '2', 'The Legendary Hero is an Academy Honors Student', '3', 'Space Cheon-ma 3077', '4', 'K', 'KuroToon', 'Search series…', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tapx Me
+> sleep 2
+> shot me
+  [shot 029_me] visible: ['R', 'Reader', 'Edit nickname', 'No account. Your data stays on this device.', '2', 'In library', '124', 'Unread chapters', '0', 'Chapters read', 'Downloaded only', 'Filters all entries in your library', 'Incognito mode', 'Pauses reading history', 'Reading', 'Download queue', 'Statistics', 'Saved panels', 'Pages you kept from the reader', 'Collection', 'Avatars, frames and stickers', 'Library tools', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tap "Kuro Points"
+  !! not found: Kuro Points
+  [shot 030_notfound] visible: ['R', 'Reader', 'Edit nickname', 'No account. Your data stays on this device.', '2', 'In library', '124', 'Unread chapters', '0', 'Chapters read', 'Downloaded only', 'Filters all entries in your library', 'Incognito mode', 'Pauses reading history', 'Reading', 'Download queue', 'Statistics', 'Saved panels', 'Pages you kept from the reader', 'Collection', 'Avatars, frames and stickers', 'Library tools', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> sleep 3
+> shot shop_missions
+  [shot 031_shop_missions] visible: ['R', 'Reader', 'Edit nickname', 'No account. Your data stays on this device.', '2', 'In library', '124', 'Unread chapters', '0', 'Chapters read', 'Downloaded only', 'Filters all entries in your library', 'Incognito mode', 'Pauses reading history', 'Reading', 'Download queue', 'Statistics', 'Saved panels', 'Pages you kept from the reader', 'Collection', 'Avatars, frames and stickers', 'Library tools', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tapx Shop
+  !! not found: Shop
+  [shot 032_notfound] visible: ['R', 'Reader', 'Edit nickname', 'No account. Your data stays on this device.', '2', 'In library', '124', 'Unread chapters', '0', 'Chapters read', 'Downloaded only', 'Filters all entries in your library', 'Incognito mode', 'Pauses reading history', 'Reading', 'Download queue', 'Statistics', 'Saved panels', 'Pages you kept from the reader', 'Collection', 'Avatars, frames and stickers', 'Library tools', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> sleep 2
+> shot shop
+  [shot 033_shop] visible: ['R', 'Reader', 'Edit nickname', 'No account. Your data stays on this device.', '2', 'In library', '124', 'Unread chapters', '0', 'Chapters read', 'Downloaded only', 'Filters all entries in your library', 'Incognito mode', 'Pauses reading history', 'Reading', 'Download queue', 'Statistics', 'Saved panels', 'Pages you kept from the reader', 'Collection', 'Avatars, frames and stickers', 'Library tools', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> scrollup
+> shot shop_scrolled
+  [shot 034_shop_scrolled] visible: ['Downloaded only', 'Filters all entries in your library', 'Incognito mode', 'Pauses reading history', 'Reading', 'Download queue', 'Statistics', 'Saved panels', 'Pages you kept from the reader', 'Collection', 'Avatars, frames and stickers', 'Library tools', 'Categories', 'Data and storage', 'App', 'Settings', 'About', 'Help', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tapx Achievements
+  !! not found: Achievements
+  [shot 035_notfound] visible: ['Downloaded only', 'Filters all entries in your library', 'Incognito mode', 'Pauses reading history', 'Reading', 'Download queue', 'Statistics', 'Saved panels', 'Pages you kept from the reader', 'Collection', 'Avatars, frames and stickers', 'Library tools', 'Categories', 'Data and storage', 'App', 'Settings', 'About', 'Help', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> sleep 2
+> shot achievements
+  [shot 036_achievements] visible: ['Downloaded only', 'Filters all entries in your library', 'Incognito mode', 'Pauses reading history', 'Reading', 'Download queue', 'Statistics', 'Saved panels', 'Pages you kept from the reader', 'Collection', 'Avatars, frames and stickers', 'Library tools', 'Categories', 'Data and storage', 'App', 'Settings', 'About', 'Help', 'Home', 'Browse', 'Library', 'Updates', 'Me']
+> tapx Collection
+> sleep 2
+> shot collection
+  [shot 037_collection] visible: ['Avatars, frames, stickers and looks for your profile and the app. Everything here is free.', 'All', 'Avatars', '6', 'Profile frames', '7', 'Stickers', 'Avatars', '6', 'Kuro', 'Kuro', 'Classic Kuro', 'Classic Kuro', 'Galaxy Kuro', 'Galaxy Kuro', 'Royal Kuro', 'Royal Kuro', 'Cool Kuro', 'Cool Kuro', 'Pumpkin Kuro', 'Pumpkin Kuro', 'Profile frames', '7', 'Crimson Ring', 'Starfield', 'Aurora', 'Nebula', 'Coin Holder', 'Mythic', 'Navigate up', 'Collection', 'Import pack']
+> tapx Packs
+  !! not found: Packs
+  [shot 038_notfound] visible: ['Avatars, frames, stickers and looks for your profile and the app. Everything here is free.', 'All', 'Avatars', '6', 'Profile frames', '7', 'Stickers', 'Avatars', '6', 'Kuro', 'Kuro', 'Classic Kuro', 'Classic Kuro', 'Galaxy Kuro', 'Galaxy Kuro', 'Royal Kuro', 'Royal Kuro', 'Cool Kuro', 'Cool Kuro', 'Pumpkin Kuro', 'Pumpkin Kuro', 'Profile frames', '7', 'Crimson Ring', 'Starfield', 'Aurora', 'Nebula', 'Coin Holder', 'Mythic', 'Navigate up', 'Collection', 'Import pack']
+> sleep 2
+> shot packs
+  [shot 039_packs] visible: ['Avatars, frames, stickers and looks for your profile and the app. Everything here is free.', 'All', 'Avatars', '6', 'Profile frames', '7', 'Stickers', 'Avatars', '6', 'Kuro', 'Kuro', 'Classic Kuro', 'Classic Kuro', 'Galaxy Kuro', 'Galaxy Kuro', 'Royal Kuro', 'Royal Kuro', 'Cool Kuro', 'Cool Kuro', 'Pumpkin Kuro', 'Pumpkin Kuro', 'Profile frames', '7', 'Crimson Ring', 'Starfield', 'Aurora', 'Nebula', 'Coin Holder', 'Mythic', 'Navigate up', 'Collection', 'Import pack']
+> back
+> tap Statistics
+> sleep 3
+> shot stats
+  [shot 040_stats] visible: ['OVERVIEW', '2', 'In library', '32s', 'Read duration', '0', 'Completed entries', 'READING ACTIVITY', '–', 'Set a daily goal', 'Pick how many chapters a day you want to read', 'Last 17 weeks', 'Less', 'More', '1', 'Chapters', '1', 'Active days', '1', 'Day streak', '1', 'Best streak', '2026 in reading', '32s', '1 chapter across 1 series', 'MOST READ', '1', 'Kurumizawa Yoshihiko no Gukou', '1 ch.', 'Share', 'Navigate up', 'Statistics']
