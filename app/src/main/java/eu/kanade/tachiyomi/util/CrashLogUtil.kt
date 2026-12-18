@@ -18,6 +18,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.offsetAt
 import kotlinx.datetime.toLocalDateTime
+import tachiyomi.i18n.MR
 import kotlin.time.Clock
 
 @Inject
@@ -42,7 +43,7 @@ class CrashLogUtil(
             val uri = file.getUriCompat(context)
             withContext(Dispatchers.Main) { context.startActivity(uri.toShareIntent(context, "text/plain")) }
         } catch (_: Throwable) {
-            withContext(Dispatchers.Main) { context.toast("Failed to get logs") }
+            withContext(Dispatchers.Main) { context.toast(MR.strings.kurotoon_crashLogs_failed) }
         }
     }
 

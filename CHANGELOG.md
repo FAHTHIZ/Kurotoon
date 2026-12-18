@@ -11,6 +11,7 @@ All notable changes to KuroToon are documented here. Versions follow
 - Statistics: a first reading session under a minute shows its seconds on the year card instead of a dash
 - Series page: the library tile says Add, so it no longer reads "Add to libr…" next to the other four tiles
 - Updates: with nothing new yet, the page says where new episodes come from instead of a bare "No recent updates"
+- Sharing crash logs that fail shows a translatable message instead of a hard-coded English one
 
 ### Added
 - Adding a store from a link (a store website's Add button or a tachiyomi:// link) opens Extensions with its sources once you confirm, instead of leaving you on the store list
