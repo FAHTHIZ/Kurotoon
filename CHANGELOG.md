@@ -6,6 +6,8 @@ All notable changes to KuroToon are documented here. Versions follow
 ## [Unreleased]
 
 ### Fixed
+- Keiyoushi and other stores that moved to the new single-file index (index.pb) work again: old index.min.json links, tachiyomi:// links and backups fall back to the new index, and a store you already added keeps listing its extensions and moves to the new address on the next refresh
+- Store links copied as github.com/…/raw/… resolve to the file itself; the add dialog's hint mentions index.pb
 - Home: the Up next card no longer squeezes its Resume button out of sight when the series has a long title; the card grows to fit and long titles stop at two lines
 - Counts read naturally: "1 chapter across 1 series", "1 chapter in the queue" and "1 tag from 1 source" instead of "1 chapters", "1 tags" and "1 sources"
 - Statistics: a first reading session under a minute shows its seconds on the year card instead of a dash

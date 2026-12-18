@@ -296,8 +296,8 @@ and backups; everything you see and touch is KuroToon's own design language.
    want `arm64-v8a`; `universal` works everywhere.
 2. **Set up.** Pick a theme and a folder for downloads and backups.
 3. **Add an extension store.** Open a `tachiyomi://add-repo?url=…` link, or go to
-   **Browse › Extensions › menu › Extension stores › Add** and paste the store's `index.min.json` address.
-4. **Install sources**, find a series and tap **Add to library**, or long-press any cover.
+   **Browse › Extensions › menu › Extension stores › Add** and paste the store's address (it usually ends in `index.pb` or `index.min.json`).
+4. **Install sources**, find a series and tap the heart (**Add**) to put it in your library, or long-press any cover.
 5. **Read.** Tap the middle of the page for the menu; the music note opens sound and the sleep timer.
 
 > [!TIP]

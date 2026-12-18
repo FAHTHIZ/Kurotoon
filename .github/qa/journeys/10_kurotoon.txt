@@ -22,7 +22,7 @@ tapx Me
 shot me_new
 tapx Home
 # Add the community extension store through the standard repo link
-view "tachiyomi://add-repo?url=https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json"
+view "tachiyomi://add-repo?url=https://github.com/keiyoushi/extensions/raw/repo/index.pb"
 sleep 4
 shot addrepo_dialog
 tapx Add

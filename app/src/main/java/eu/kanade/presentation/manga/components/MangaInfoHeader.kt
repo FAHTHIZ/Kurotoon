@@ -66,6 +66,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -252,6 +254,7 @@ fun MangaActionRow(
             color = if (favorite) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
             onClick = onAddToLibraryClicked,
             onLongClick = onEditCategory,
+            contentDescription = if (favorite) null else stringResource(MR.strings.add_to_library),
         )
         MangaActionButton(
             title = when (nextUpdateDays) {
@@ -818,6 +821,7 @@ private fun RowScope.MangaActionButton(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     iconModifier: Modifier = Modifier,
+    contentDescription: String? = null,
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val active = color == primary
@@ -833,6 +837,13 @@ private fun RowScope.MangaActionButton(
             .background(background)
             .then(if (active) Modifier.border(1.dp, primary.copy(alpha = 0.45f), shape) else Modifier)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .then(
+                if (contentDescription != null) {
+                    Modifier.semantics { this.contentDescription = contentDescription }
+                } else {
+                    Modifier
+                },
+            )
             .padding(vertical = 10.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
