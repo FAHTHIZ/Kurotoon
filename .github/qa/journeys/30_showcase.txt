@@ -120,24 +120,14 @@ shot home_scrolled2
 tapx Me
 sleep 2
 shot me
-tap "Kuro Points"
-sleep 3
-shot shop_missions
-tapx Shop
-sleep 2
-shot shop
-scrollup
-shot shop_scrolled
-tapx Achievements
-sleep 2
-shot achievements
-tapx Collection
+# The shop, points and achievements are gone; everything lives in the free Collection
+tap Collection
 sleep 2
 shot collection
-tapx Packs
-sleep 2
-shot packs
 back
+sleep 2
 tap Statistics
 sleep 3
 shot stats
+back
+sleep 2
