@@ -245,7 +245,8 @@ fun MangaActionRow(
             title = if (favorite) {
                 stringResource(MR.strings.in_library)
             } else {
-                stringResource(MR.strings.add_to_library)
+                // The five tiles share one row; the full "Add to library" was cut to "Add to libr…"
+                stringResource(MR.strings.action_add)
             },
             icon = if (favorite) MaterialSymbols.RoundedFilled.Favorite else MaterialSymbols.Rounded.Favorite,
             color = if (favorite) MaterialTheme.colorScheme.primary else defaultActionButtonColor,

@@ -1,5 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <plurals name="kurotoon_downloads_summary_title">
+        <item quantity="one">%d chapter in the queue</item>
+        <item quantity="other">%d chapters in the queue</item>
+    </plurals>
+
+    <plurals name="kurotoon_count_series">
+        <item quantity="one">%d series</item>
+        <item quantity="other">%d series</item>
+    </plurals>
+
+    <plurals name="kurotoon_count_tags">
+        <item quantity="one">%d tag</item>
+        <item quantity="other">%d tags</item>
+    </plurals>
+
+    <plurals name="kurotoon_count_sources">
+        <item quantity="one">%d source</item>
+        <item quantity="other">%d sources</item>
+    </plurals>
+
     <plurals name="kurotoon_reader_chaptersLeft">
         <item quantity="one">%1$s · %2$d chapter left</item>
         <item quantity="other">%1$s · %2$d chapters left</item>

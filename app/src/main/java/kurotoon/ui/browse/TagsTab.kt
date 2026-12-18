@@ -66,6 +66,7 @@ import kurotoon.ui.kuroShimmer
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -206,7 +207,11 @@ internal fun TagsContent(
                     Box(Modifier.weight(1f))
                     if (tags != null) {
                         Text(
-                            text = stringResource(MR.strings.kurotoon_tags_summary, shown.size, sourceCount),
+                            text = stringResource(
+                                MR.strings.kurotoon_tags_summary,
+                                pluralStringResource(MR.plurals.kurotoon_count_tags, shown.size, shown.size),
+                                pluralStringResource(MR.plurals.kurotoon_count_sources, sourceCount, sourceCount),
+                            ),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

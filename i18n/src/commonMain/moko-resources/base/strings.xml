@@ -948,8 +948,7 @@
     <string name="kurotoon_tip_edit_info">Edit info on a series page keeps your own title, tags and description through refreshes.</string>
     <string name="kurotoon_tip_shop">Reading earns Kuro Points. Spend them on avatars, frames and themes in the Kuro Shop.</string>
     <string name="kurotoon_about_tagline">Every source. Every soundtrack. One beautifully simple home.</string>
-    <string name="kurotoon_downloads_summary_title">%1$d chapters in the queue</string>
-    <string name="kurotoon_downloads_summary_subtitle">From %1$d series · %2$d%% of pages fetched</string>
+        <string name="kurotoon_downloads_summary_subtitle">From %1$d series · %2$d%% of pages fetched</string>
     <string name="kurotoon_ext_hidden_18">%1$s is hidden because it\'s marked 18+.</string>
     <string name="kurotoon_ext_hidden_many">%1$s and %2$d more</string>
     <string name="kurotoon_ext_hidden_allow">Allow 18+</string>
@@ -1397,6 +1396,7 @@
     <string name="kurotoon_manga_swipedUnread">Marked as unread</string>
     <string name="kurotoon_manga_swipedBookmarked">Bookmarked</string>
     <string name="kurotoon_manga_swipedUnbookmarked">Bookmark removed</string>
+    <string name="kurotoon_updates_emptyHint">No new chapters yet. New episodes of series in your library show up here</string>
     <string name="kurotoon_home_chapterPage">%1$s · p. %2$d</string>
     <string name="kurotoon_reader_goToPage">Go to page</string>
     <string name="kurotoon_reader_goToPageRange">1 to %d</string>
@@ -1416,14 +1416,14 @@
     <string name="kurotoon_reader_bedtime">Bedtime warmth</string>
     <string name="kurotoon_reader_bedtimeSummary">Pages warm up and dim a little from 9:30 PM, easing back to normal by 6:30 AM</string>
     <string name="kurotoon_year_title">%d in reading</string>
-    <string name="kurotoon_year_summary">%1$d chapters across %2$d series</string>
+    <string name="kurotoon_year_summary">%1$s across %2$s</string>
     <string name="kurotoon_year_mostRead">Most read</string>
     <string name="kurotoon_year_genres">Your genres</string>
     <string name="kurotoon_year_chapters">%d ch.</string>
     <string name="kurotoon_episode_up">UP</string>
     <string name="kurotoon_sort_newest">Newest</string>
     <string name="kurotoon_sort_oldest">Oldest</string>
-    <string name="kurotoon_year_busiest">Busiest month: %1$s, with %2$d chapters</string>
+    <string name="kurotoon_year_busiest">Busiest month: %1$s, with %2$s</string>
     <!-- Kuro Points, missions and the shop -->
     <string name="kurotoon.shop.title">Kuro Shop</string>
     <string name="kurotoon.rewards.points">Kuro Points</string>
@@ -1712,7 +1712,7 @@
     <string name="kurotoon.tags.hide">Hide this tag everywhere</string>
     <string name="kurotoon.tags.none">No tags yet. Install an extension and every tag its sources offer shows up here.</string>
     <string name="kurotoon.tags.noMatch">No tag matches “%s”</string>
-    <string name="kurotoon.tags.summary">%1$d tags from %2$d sources</string>
+    <string name="kurotoon.tags.summary">%1$s from %2$s</string>
     <string name="kurotoon.tags.hiddenNow">%s is hidden</string>
     <string name="kurotoon.tags.recent">Recently opened</string>
 </resources>
