@@ -20,6 +20,8 @@ interface HistoryRepository {
 
     suspend fun getHistoryByMangaId(mangaId: Long): List<History>
 
+    fun subscribeHistoryByMangaId(mangaId: Long): Flow<List<History>>
+
     suspend fun getHistoryByMangaIds(mangaIds: List<Long>): Map<Long, List<History>>
 
     suspend fun resetHistory(historyId: Long)

@@ -4,6 +4,7 @@ sleep 4
 tapx Browse
 tapx Extensions
 sleep 4
+tapif Reset
 tap Search
 type Webtoons
 sleep 5
