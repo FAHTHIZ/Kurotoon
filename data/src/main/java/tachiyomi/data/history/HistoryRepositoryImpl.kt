@@ -72,6 +72,12 @@ class HistoryRepositoryImpl(
             .awaitAsList()
     }
 
+    override fun subscribeHistoryByMangaId(mangaId: Long): Flow<List<History>> {
+        return database.historyQueries
+            .getHistoryByMangaId(mangaId, HistoryMapper::mapHistory)
+            .subscribeToList()
+    }
+
     override suspend fun getHistoryByMangaIds(mangaIds: List<Long>): Map<Long, List<History>> {
         return database.historyQueries
             .getHistoryByMangaIds(mangaIds) { mangaId, id, chapterId, readAt, readDuration ->

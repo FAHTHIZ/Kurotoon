@@ -6,6 +6,7 @@ All notable changes to KuroToon are documented here. Versions follow
 ## [Unreleased]
 
 ### Fixed
+- Series page: opening a chapter and leaving it on its first page now switches the button to Resume, matching Home
 - Keiyoushi and other stores that moved to the new single-file index (index.pb) work again: old index.min.json links, tachiyomi:// links and backups fall back to the new index, and a store you already added keeps listing its extensions and moves to the new address on the next refresh
 - Store links copied as github.com/…/raw/… resolve to the file itself; the add dialog's hint mentions index.pb
 - Home: the Up next card no longer squeezes its Resume button out of sight when the series has a long title; the card grows to fit and long titles stop at two lines

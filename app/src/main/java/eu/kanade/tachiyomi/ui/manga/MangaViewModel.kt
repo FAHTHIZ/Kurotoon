@@ -228,11 +228,19 @@ class MangaViewModel(
         downloadCache.changes.pausedWhileUnsubscribed(),
         downloadManager.queueState.pausedWhileUnsubscribed(),
         libraryPreferences.resumeFromLastOpened.changes(),
-    ) { (manga, chapters), _, _, resumeFromLastOpened ->
+        // Followed on its own: opening a chapter and leaving it on page 1 writes history but no chapter progress,
+        // and the Start / Resume button should still say Resume
+        getHistory.subscribe(mangaId)
+            .catch {
+                logcat(LogPriority.ERROR, it)
+                emit(emptyList())
+            }
+            .distinctUntilChanged(),
+    ) { (manga, chapters), _, _, resumeFromLastOpened, history ->
         val source = sourceManager.getOrStub(manga.source)
-        val latest = runCatching { getHistory.await(mangaId) }.getOrNull()
-            ?.filter { it.readAt != null }
-            ?.maxByOrNull { it.readAt!! }
+        val latest = history
+            .filter { it.readAt != null }
+            .maxByOrNull { it.readAt!! }
             ?.chapterId
         // A re-read in progress resumes at its page even when "resume last opened" is off
         val rereading = latest != null && kuroPreferences.isRereading(latest)
