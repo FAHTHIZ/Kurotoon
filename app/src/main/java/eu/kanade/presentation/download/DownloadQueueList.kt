@@ -65,6 +65,7 @@ import sh.calvin.reorderable.rememberScroller
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.KuroProgressBar
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -561,7 +562,11 @@ private fun DownloadSummaryCard(sections: List<DownloadQueueSection>) {
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = stringResource(MR.strings.kurotoon_downloads_summary_title, downloads.size),
+                text = pluralStringResource(
+                    MR.plurals.kurotoon_downloads_summary_title,
+                    downloads.size,
+                    downloads.size,
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )

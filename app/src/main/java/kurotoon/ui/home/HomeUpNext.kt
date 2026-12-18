@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -85,6 +85,7 @@ internal fun HomeUpNext(
         Row(
             modifier = Modifier.padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.Bottom,
         ) {
             MangaCover.Book(
                 data = item.coverData,
@@ -95,7 +96,7 @@ internal fun HomeUpNext(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .height(162.dp),
+                    .heightIn(min = 162.dp),
                 verticalArrangement = Arrangement.Bottom,
             ) {
                 Text(
@@ -107,7 +108,7 @@ internal fun HomeUpNext(
                 Text(
                     text = item.title,
                     style = MaterialTheme.typography.headlineSmall,
-                    maxLines = 3,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 6.dp),
                 )

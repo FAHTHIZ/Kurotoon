@@ -49,6 +49,7 @@ import kurotoon.icons.materialsymbols.MaterialSymbols
 import kurotoon.icons.materialsymbols.rounded.Share
 import kurotoon.stats.YearInReview
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import java.io.File
 import java.time.format.TextStyle
@@ -64,7 +65,9 @@ fun YearInReviewCard(review: YearInReview, modifier: Modifier = Modifier, sharea
     val layer = rememberGraphicsLayer()
     val shape = RoundedCornerShape(28.dp)
     val time = remember(review.millis) {
-        (review.millis / 60_000 * 60_000).milliseconds.toDurationString(context, fallback = "–")
+        // Round to whole minutes, but keep seconds for a first short session so the card doesn't open on a dash
+        val rounded = if (review.millis < 60_000) review.millis / 1_000 * 1_000 else review.millis / 60_000 * 60_000
+        rounded.milliseconds.toDurationString(context, fallback = "–")
     }
     Box(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Content(
@@ -134,7 +137,11 @@ private fun Content(review: YearInReview, time: String, shape: RoundedCornerShap
                 color = Color.White,
             )
             Text(
-                text = stringResource(MR.strings.kurotoon_year_summary, review.chapters, review.series),
+                text = stringResource(
+                    MR.strings.kurotoon_year_summary,
+                    pluralStringResource(MR.plurals.kurotoon_history_chapters, review.chapters, review.chapters),
+                    pluralStringResource(MR.plurals.kurotoon_count_series, review.series, review.series),
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.7f),
             )
@@ -196,7 +203,15 @@ private fun Content(review: YearInReview, time: String, shape: RoundedCornerShap
         review.busiestMonth?.let { month ->
             val name = month.getDisplayName(TextStyle.FULL, Locale.getDefault())
             Text(
-                text = stringResource(MR.strings.kurotoon_year_busiest, name, review.busiestMonthChapters),
+                text = stringResource(
+                    MR.strings.kurotoon_year_busiest,
+                    name,
+                    pluralStringResource(
+                        MR.plurals.kurotoon_history_chapters,
+                        review.busiestMonthChapters,
+                        review.busiestMonthChapters,
+                    ),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White.copy(alpha = 0.7f),
             )

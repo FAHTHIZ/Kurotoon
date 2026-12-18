@@ -5,6 +5,13 @@ All notable changes to KuroToon are documented here. Versions follow
 
 ## [Unreleased]
 
+### Fixed
+- Home: the Up next card no longer squeezes its Resume button out of sight when the series has a long title; the card grows to fit and long titles stop at two lines
+- Counts read naturally: "1 chapter across 1 series", "1 chapter in the queue" and "1 tag from 1 source" instead of "1 chapters", "1 tags" and "1 sources"
+- Statistics: a first reading session under a minute shows its seconds on the year card instead of a dash
+- Series page: the library tile says Add, so it no longer reads "Add to libr…" next to the other four tiles
+- Updates: with nothing new yet, the page says where new episodes come from instead of a bare "No recent updates"
+
 ### Added
 - Adding a store from a link (a store website's Add button or a tachiyomi:// link) opens Extensions with its sources once you confirm, instead of leaving you on the store list
 - With no extensions yet, Add store opens the add dialog straight away and comes back to Extensions once the store is in, so the list fills without extra steps

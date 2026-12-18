@@ -140,7 +140,8 @@ fun UpdateScreen(
                                 stringRes = if (hasActiveFilters) {
                                     MR.strings.error_no_match
                                 } else {
-                                    MR.strings.information_no_recent
+                                    // Say where new chapters come from instead of a bare "No recent updates"
+                                    MR.strings.kurotoon_updates_emptyHint
                                 },
                                 modifier = Modifier.weight(1f),
                             )
