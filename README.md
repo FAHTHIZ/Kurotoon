@@ -155,6 +155,9 @@ one, tap Use.
   and a row per source
 - Weekly release schedule learned from your library
 - Universal search across every source, each series shown once with a ×N badge
+- Search that never stalls: each source gets 20 seconds, failed ones have Retry, the grid keeps loading as you scroll,
+  and your library answers while you type
+- Source health: fast sources are asked first, slow or failing ones are marked in Browse and search
 - Tags gathered from every installed source, merged and filtered as you type; long-press a tag to hide it
 - Saved searches you can pin to Home
 - *More like this* from AniList recommendations

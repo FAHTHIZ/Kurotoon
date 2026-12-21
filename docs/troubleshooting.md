@@ -16,6 +16,14 @@ Search **Browse › Extensions** for the site's name or paste its address (for e
   to time; as of November 2026 the Keiyoushi store no longer carries Hitomi. Add another store that has it, or
   install the extension's APK from a file.
 
+## A source says "Slow lately" or "Often failing"
+
+KuroToon remembers how each source answered your last ten universal searches, on this phone only. A source whose
+usual answer takes more than six seconds is marked **Slow lately**; one that failed more than half of them is
+**Often failing**. Marked sources are asked last, so the rest of the results aren't held up. The mark clears by
+itself once the source answers well again. In search, a source that doesn't answer within 20 seconds shows as timed
+out with a **Retry** button.
+
 ## Cloudflare
 
 Some sites protect themselves with Cloudflare. If a source keeps failing with a Cloudflare error:
@@ -30,6 +38,9 @@ Some sites protect themselves with Cloudflare. If a source keeps failing with a 
 Open the notification after the update to see a list of errors per title. Most errors come from the
 source. A title that moved on the website can be fixed with **Migrate** (see
 [source migration](source-migration.md)).
+
+If three series from the same source fail in a row because the site is unreachable, blocked or erroring, the rest
+of that source is skipped for this update and listed as skipped. The next update tries it again.
 
 ## Crashes
 
