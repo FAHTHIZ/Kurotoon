@@ -260,7 +260,8 @@ class KuroHomeViewModel(
     fun refresh() {
         viewModelScope.launch {
             launch { loadPickRows(rows.value.map { it.sourceId }) }
-            (savedRows.value + rows.value).forEach(::launchRow)
+            // Rows keep their covers until the new ones arrive, so Home doesn't blank out
+            (savedRows.value + rows.value).forEach { launchRow(it, keepShown = true) }
         }
     }
 
@@ -270,16 +271,17 @@ class KuroHomeViewModel(
      * Loads [row], cancelling any earlier load of the same row first. Without this a slow Popular
      * fetch could land after the Latest one the reader just switched to, and overwrite it.
      */
-    private fun launchRow(row: SourceRow) {
-        val job = viewModelScope.launch(start = CoroutineStart.LAZY) { loadRow(row) }
+    private fun launchRow(row: SourceRow, keepShown: Boolean = false) {
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) { loadRow(row, keepShown) }
         rowJobs.put(row.key, job)?.cancel()
         job.invokeOnCompletion { rowJobs.remove(row.key, job) }
         job.start()
     }
 
-    private suspend fun loadRow(row: SourceRow) {
+    private suspend fun loadRow(row: SourceRow, keepShown: Boolean = false) {
         val source = sourceManager.get(row.sourceId) ?: return
-        updateRow(row.key) { it.copy(items = null, failed = false) }
+        val shown = if (keepShown) currentRow(row.key)?.items?.takeIf { it.isNotEmpty() } else null
+        if (shown == null) updateRow(row.key) { it.copy(items = null, failed = false) }
         val search = row.savedSearch
         val pickTag = row.pickTag
         val hidden = HiddenTags.parse(kuroPreferences.hiddenTags.get())
@@ -314,6 +316,7 @@ class KuroHomeViewModel(
         currentCoroutineContext().ensureActive()
         result.exceptionOrNull()?.let { logcat(LogPriority.WARN, it) { "Home row failed for ${source.name}" } }
         val fresh = search?.let { saved -> result.getOrNull()?.let { markSeen(saved, it) } }.orEmpty()
+        if (shown != null && result.isFailure) return // a failed refresh keeps what was there
         updateRow(row.key) { it.copy(items = result.getOrNull(), failed = result.isFailure, freshUrls = fresh) }
     }
 
@@ -367,13 +370,16 @@ class KuroHomeViewModel(
         }
     }
 
+    private fun rowsFor(key: String) = when {
+        key.startsWith(SAVED_PREFIX) -> savedRows
+        key.startsWith(PICK_PREFIX) -> pickRows
+        else -> rows
+    }
+
+    private fun currentRow(key: String): SourceRow? = rowsFor(key).value.firstOrNull { it.key == key }
+
     private fun updateRow(key: String, block: (SourceRow) -> SourceRow) {
-        val target = when {
-            key.startsWith(SAVED_PREFIX) -> savedRows
-            key.startsWith(PICK_PREFIX) -> pickRows
-            else -> rows
-        }
-        target.update { list -> list.map { if (it.key == key) block(it) else it } }
+        rowsFor(key).update { list -> list.map { if (it.key == key) block(it) else it } }
     }
 
     fun resume(item: HistoryWithRelations) {
