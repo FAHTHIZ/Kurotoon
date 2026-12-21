@@ -5,6 +5,8 @@ All notable changes to KuroToon are documented here. Versions follow
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-21
+
 ### Fixed
 - Browsing a source no longer shows Popular twice when the source has its own sort called Popular (or Latest)
 - Search bars no longer drop letters when you type fast: a slow screen could put back the text from a keystroke earlier, so "Webtoons" came out as "Weboons"
