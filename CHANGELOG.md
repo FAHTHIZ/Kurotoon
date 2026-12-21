@@ -6,7 +6,7 @@ All notable changes to KuroToon are documented here. Versions follow
 ## [Unreleased]
 
 ### Fixed
-- Migration no longer waits forever on a source that stops answering while it fetches chapters or a cover, and leaving the screen stops those requests.
+- Migration no longer waits forever on a source that stops answering while it fetches chapters or a cover, and leaving the screen stops those requests
 - Library updates: a source whose site is down no longer holds up the whole update. After three of its series fail in a row (no connection, timed out, blocked or server error), the rest of that source is skipped for this run and listed as skipped in update errors. Cancelling an update no longer records the series in progress as failed
 - Migration: a source that doesn't answer a search within 20 seconds counts as not having the series, so one dead site no longer stalls finding a new home for the rest
 - Universal search: a source that never answers no longer keeps the search "still asking" forever. Each source gets 20 seconds once it's actually asked (waiting in line doesn't count) and then shows as timed out
@@ -23,7 +23,7 @@ All notable changes to KuroToon are documented here. Versions follow
 - Sharing crash logs that fail shows a translatable message instead of a hard-coded English one
 
 ### Added
-- Universal search shows matching series from your library while you type, before any source is asked.
+- Universal search shows matching series from your library while you type, before any source is asked
 - **Source health**: KuroToon remembers how each source answered your last ten universal searches. Sources that usually answer fast are asked first, so the merged grid fills sooner, and Browse marks a source as "Slow lately" or "Often failing". It's all kept on your phone
 - Universal search: the merged grid keeps going as you scroll. Near the end, every source that has more results is asked for its next page and new series join the grid; a source that repeats itself or fails at this point just stops adding, and keeps what it showed
 - Copies of a series linked to the same tracker entry (AniList, MyAnimeList and the rest) count as one series even when the sites title them differently, so merged chapters and "Next up, on <source>" find them too
