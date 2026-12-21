@@ -47,6 +47,7 @@ import kurotoon.app.di.appGraph
 import kurotoon.core.metro.metroGraph
 import kurotoon.domain.chapter.interactor.FilterChaptersForDownload
 import kurotoon.domain.source.interactor.UpdateMangaFromRemote
+import kurotoon.updates.SourceBreaker
 import kurotoon.updates.UpdateErrors
 import logcat.LogPriority
 import tachiyomi.core.common.i18n.stringResource
@@ -273,12 +274,23 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                 .map { mangaInSource ->
                     async {
                         semaphore.withPermit {
+                            val breaker = SourceBreaker()
                             mangaInSource.forEach { libraryManga ->
                                 val manga = libraryManga.manga
                                 ensureActive()
 
                                 // Don't continue to update if manga is not in library
                                 if (getManga.await(manga.id)?.favorite != true) {
+                                    return@forEach
+                                }
+
+                                // The source kept failing as a whole: skip the rest of it this run
+                                // instead of waiting out a timeout for every one of its series
+                                if (breaker.isOpen) {
+                                    failedUpdates.add(
+                                        manga to context.stringResource(MR.strings.kurotoon_update_sourceSkipped),
+                                    )
+                                    progressCount.incrementAndFetch()
                                     return@forEach
                                 }
 
@@ -307,7 +319,11 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                             // Convert to the manga that contains new chapters
                                             newUpdates.add(manga to newChapters.toTypedArray())
                                         }
+                                        breaker.onSuccess()
+                                    } catch (e: CancellationException) {
+                                        throw e
                                     } catch (e: Throwable) {
+                                        breaker.onFailure(e)
                                         val errorMessage = when (e) {
                                             is NoChaptersException -> context.stringResource(
                                                 MR.strings.no_chapters_error,
