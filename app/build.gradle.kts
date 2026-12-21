@@ -31,8 +31,8 @@ android {
     defaultConfig {
         applicationId = "app.kurotoon"
 
-        versionCode = 42
-        versionName = "0.24.0"
+        versionCode = 43
+        versionName = "0.24.1"
 
         buildConfigField("boolean", "TELEMETRY_INCLUDED", "false")
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
