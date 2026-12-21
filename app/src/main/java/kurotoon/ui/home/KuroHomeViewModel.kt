@@ -267,6 +267,11 @@ class KuroHomeViewModel(
 
     fun retry(row: SourceRow) = launchRow(row)
 
+    /** Reloads every row that failed, e.g. once the phone is back online. */
+    fun retryFailed() {
+        (savedRows.value + pickRows.value + rows.value).filter { it.failed }.forEach(::launchRow)
+    }
+
     /**
      * Loads [row], cancelling any earlier load of the same row first. Without this a slow Popular
      * fetch could land after the Latest one the reader just switched to, and overwrite it.

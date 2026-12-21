@@ -23,6 +23,7 @@ import kurotoon.catalogue.SourceTagIndex
 import kurotoon.library.LibraryTags
 import kurotoon.search.SourceHealth
 import kurotoon.ui.catalogue.TagEverywhereScreen
+import kurotoon.ui.util.OnBackOnline
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.presentation.core.screens.LoadingScreen
 
@@ -77,6 +78,8 @@ class GlobalSearchScreen(
                 }
             }
         } else {
+            // Sources that failed while offline are asked again once the connection is back
+            OnBackOnline(viewModel::retryFailed)
             GlobalSearchScreen(
                 state = state,
                 navigateUp = navigator::pop,

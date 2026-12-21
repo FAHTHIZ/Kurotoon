@@ -30,6 +30,7 @@ import kurotoon.icons.materialsymbols.rounded.Home
 import kurotoon.icons.materialsymbols.roundedfilled.Home
 import kurotoon.ui.panels.SavedPanelsScreen
 import kurotoon.ui.schedule.ScheduleScreen
+import kurotoon.ui.util.OnBackOnline
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -60,6 +61,8 @@ data object KuroHomeTab : Tab {
         val snackbarHostState = remember { SnackbarHostState() }
         val hidden by remember { context.appGraph.kuroPreferences.homeHiddenSections }.collectAsState()
 
+        // Rows that failed while offline reload once the connection is back
+        OnBackOnline(viewModel::retryFailed)
         KuroHomeContent(
             state = state,
             snackbarHostState = snackbarHostState,
