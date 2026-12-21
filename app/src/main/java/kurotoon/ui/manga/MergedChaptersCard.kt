@@ -65,7 +65,8 @@ fun MergedChaptersCard(
             withContext(Dispatchers.IO) {
                 val graph = context.appGraph
                 val library = graph.getLibraryManga.await().map { it.manga }
-                val copies = MergedChapters.sameSeries(manga, library)
+                val trackKeys = MergedChapters.trackKeysOf(graph.trackRepository.getTracks())
+                val copies = MergedChapters.sameSeries(manga, library, trackKeys)
                 if (copies.isEmpty()) return@withContext emptyList()
                 val others = copies.map { copy ->
                     MergedChapters.Copy(

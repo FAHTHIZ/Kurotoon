@@ -826,7 +826,8 @@ class ReaderViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val graph = context.appGraph
             val library = graph.getLibraryManga.await().map { it.manga }
-            val copies = kurotoon.manga.MergedChapters.sameSeries(manga, library).map { copy ->
+            val trackKeys = kurotoon.manga.MergedChapters.trackKeysOf(graph.trackRepository.getTracks())
+            val copies = kurotoon.manga.MergedChapters.sameSeries(manga, library, trackKeys).map { copy ->
                 kurotoon.manga.MergedChapters.Copy(
                     manga = copy,
                     sourceName = sourceManager.getOrStub(copy.source).name,

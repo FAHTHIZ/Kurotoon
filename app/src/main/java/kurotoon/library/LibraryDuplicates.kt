@@ -10,13 +10,21 @@ object LibraryDuplicates {
     private val MARKS = Regex("""\p{M}+""")
     private val NOT_WORD = Regex("""[^\p{L}\p{N}]+""")
 
-    /** A title reduced to its letters and digits, so "Solo Leveling (Official)" matches "solo-leveling". */
+    private val LEADING_THE = Regex("""^\s*the\s+(?=\S)""")
+
+    /**
+     * A title reduced to its letters and digits, so "Solo Leveling (Official)" matches "solo-leveling".
+     * Sites differ on a leading "The" and on "&" versus "and", so those are evened out too: "The
+     * Beginning After the End" matches "Beginning After The End", "Kings & Queens" matches "Kings and Queens".
+     */
     fun keyOf(title: String): String =
         Normalizer.normalize(title.replace(BRACKETS, " "), Normalizer.Form.NFKD)
             .replace(MARKS, "")
             // Recompose so Hangul and other scripts split by NFKD come back whole
             .let { Normalizer.normalize(it, Normalizer.Form.NFC) }
             .lowercase()
+            .replace("&", " and ")
+            .replace(LEADING_THE, "")
             .replace(NOT_WORD, "")
 
     /**

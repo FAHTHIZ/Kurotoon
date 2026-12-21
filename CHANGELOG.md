@@ -21,6 +21,7 @@ All notable changes to KuroToon are documented here. Versions follow
 
 ### Added
 - Universal search: the merged grid keeps going as you scroll. Near the end, every source that has more results is asked for its next page and new series join the grid; a source that repeats itself or fails at this point just stops adding, and keeps what it showed
+- Copies of a series linked to the same tracker entry (AniList, MyAnimeList and the rest) count as one series even when the sites title them differently, so merged chapters and "Next up, on <source>" find them too
 - Universal search: Retry on any source that failed or timed out asks just that source again; the merged grid has Retry all for every failed source at once
 - Universal search: once you scroll into the merged grid, sources that answer late add their series to the end instead of reshuffling the covers under your finger. Back at the top, the best matches lead again
 - Adding a store from a link (a store website's Add button or a tachiyomi:// link) opens Extensions with its sources once you confirm, instead of leaving you on the store list
@@ -32,6 +33,7 @@ All notable changes to KuroToon are documented here. Versions follow
 - Browse › Tags: every tag your installed sources offer in one searchable page, by most sources or A–Z, with how many sources carry each and your library's tags on top. Tap a tag to browse it on every source; long-press to search titles with it or hide it everywhere
 
 ### Changed
+- Matching the same series across sources ignores a leading "The" and treats "&" and "and" alike, so "The Beginning After the End" and "Beginning After The End" merge in search, the library and merged chapters
 - Releases are signed with one permanent KuroToon key, so future updates install over the app you have. The release workflow stops if the key is missing or the certificate changes. Coming from 0.23.0 or older needs one uninstall (back up first)
 - Library checks for new chapters once a day on Wi-Fi by default (it was off), so new episodes turn up without a manual refresh. Settings › Library › Automatic updates sets it back to Never
 - App language picker uses rounded Kuro rows with an accent wash on the chosen language

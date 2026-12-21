@@ -11,6 +11,8 @@ Copies count as the same series when:
 - their titles match once brackets, punctuation, accents and case are ignored ("Solo Leveling (Official)" matches "solo-leveling"), and
 - their authors agree, or one of them lists no author. "ONE" matches "ONE, Murata", but two different named authors never merge.
 
+A leading "The" and "&" versus "and" are ignored too. Copies linked to the same tracker entry (for example the same AniList series) also count as one series, even when the sites use different titles.
+
 ## How the list is built
 
 - Chapters are combined by chapter number. Each number appears once.

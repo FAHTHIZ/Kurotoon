@@ -4,6 +4,7 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.track.model.Track
 
 class MergedChaptersTest {
 
@@ -55,5 +56,44 @@ class MergedChaptersTest {
             copy.sourceName shouldBe "C"
         }
         MergedChapters.nextAfter(11.0, listOf(b, c)) shouldBe null
+    }
+
+    private fun track(mangaId: Long, remoteId: Long) = Track(
+        id = mangaId,
+        mangaId = mangaId,
+        trackerId = 1,
+        remoteId = remoteId,
+        libraryId = null,
+        title = "",
+        lastChapterRead = 0.0,
+        totalChapters = 0,
+        status = 0,
+        score = 0.0,
+        remoteUrl = "",
+        startDate = null,
+        finishDate = null,
+        private = false,
+    )
+
+    @Test
+    fun `copies linked to the same tracker entry match even with other titles`() {
+        val here = manga(1, "Solo Leveling")
+        val alt = manga(2, "Na Honjaman Level Up")
+        val other = manga(3, "Something Else")
+        val keys = mapOf(1L to listOf("2:100"), 2L to listOf("2:100"), 3L to listOf("2:999"))
+        MergedChapters.sameSeries(here, listOf(here, alt, other), keys).map { it.id } shouldBe listOf(2L)
+    }
+
+    @Test
+    fun `without tracker links only titles match`() {
+        val here = manga(1, "Solo Leveling")
+        MergedChapters.sameSeries(here, listOf(manga(2, "Na Honjaman Level Up"), manga(3, "solo-leveling")))
+            .map { it.id } shouldBe listOf(3L)
+    }
+
+    @Test
+    fun `tracker keys skip entries that aren't linked`() {
+        val tracks = listOf(track(mangaId = 1, remoteId = 100), track(mangaId = 2, remoteId = 0))
+        MergedChapters.trackKeysOf(tracks) shouldBe mapOf(1L to listOf("1:100"))
     }
 }

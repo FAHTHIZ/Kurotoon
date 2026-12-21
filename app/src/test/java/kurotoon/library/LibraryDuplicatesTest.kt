@@ -27,6 +27,15 @@ class LibraryDuplicatesTest {
     }
 
     @Test
+    fun `a leading The and an ampersand don't split copies`() {
+        LibraryDuplicates.keyOf("The Beginning After the End") shouldBe
+            LibraryDuplicates.keyOf("Beginning After The End")
+        LibraryDuplicates.keyOf("Kings & Queens") shouldBe LibraryDuplicates.keyOf("Kings and Queens")
+        LibraryDuplicates.keyOf("Theater Days") shouldBe "theaterdays"
+        LibraryDuplicates.keyOf("The") shouldBe "the"
+    }
+
+    @Test
     fun `groups copies with the most read first`() {
         val library = listOf(
             entry(1, "Solo Leveling"),

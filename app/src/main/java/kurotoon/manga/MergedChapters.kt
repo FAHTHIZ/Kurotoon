@@ -3,6 +3,7 @@ package kurotoon.manga
 import kurotoon.library.LibraryDuplicates
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.track.model.Track
 import kotlin.math.roundToLong
 
 /**
@@ -31,16 +32,36 @@ object MergedChapters {
         val copies: Int,
     )
 
-    /** Library entries that are the same series as [manga] from other sources. */
-    fun sameSeries(manga: Manga, candidates: List<Manga>): List<Manga> {
+    /**
+     * Library entries that are the same series as [manga] from other sources: the same title (and
+     * agreeing authors), or linked to the same tracker entry even when the titles differ, like
+     * "Solo Leveling" and "Na Honjaman Level Up" both tracked as one AniList entry.
+     *
+     * [trackKeys] maps a manga id to its tracker keys, such as "2:12345" (see [trackKeysOf]).
+     */
+    fun sameSeries(
+        manga: Manga,
+        candidates: List<Manga>,
+        trackKeys: Map<Long, Collection<String>> = emptyMap(),
+    ): List<Manga> {
         val key = LibraryDuplicates.keyOf(manga.title)
-        if (key.isEmpty()) return emptyList()
+        val tracked = trackKeys[manga.id].orEmpty().toSet()
+        if (key.isEmpty() && tracked.isEmpty()) return emptyList()
         return candidates.filter {
-            it.id != manga.id &&
-                LibraryDuplicates.keyOf(it.title) == key &&
-                authorsAgree(manga.author, it.author)
+            it.id != manga.id && (
+                (
+                    key.isNotEmpty() && LibraryDuplicates.keyOf(
+                        it.title,
+                    ) == key && authorsAgree(manga.author, it.author)
+                    ) ||
+                    trackKeys[it.id].orEmpty().any { k -> k in tracked }
+                )
         }
     }
+
+    /** Tracker keys ("trackerId:remoteId") per manga id, for [sameSeries]. Unlinked entries are skipped. */
+    fun trackKeysOf(tracks: List<Track>): Map<Long, List<String>> =
+        tracks.filter { it.remoteId > 0 }.groupBy({ it.mangaId }, { "${it.trackerId}:${it.remoteId}" })
 
     /** Authors match when either side is unknown or one name contains the other ("ONE" / "ONE, Murata"). */
     fun authorsAgree(a: String?, b: String?): Boolean {
