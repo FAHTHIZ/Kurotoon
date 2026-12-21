@@ -101,6 +101,7 @@ class GlobalSearchScreen(
                 library = if (state.items.isEmpty()) emptyList() else library,
                 onRetrySource = viewModel::retry,
                 onRetryFailed = viewModel::retryFailed,
+                onLoadMore = viewModel::loadMore,
             )
         }
     }

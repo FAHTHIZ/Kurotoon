@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -56,6 +57,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.asMangaCover
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.Badge
+import tachiyomi.presentation.core.components.KuroSpinner
 import tachiyomi.presentation.core.components.material.KuroTextButton
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -75,6 +77,9 @@ fun UnifiedSearchResults(
     onShowBySource: () -> Unit,
     header: @Composable () -> Unit = {},
     onRetryFailed: (() -> Unit)? = null,
+    withMore: Int = 0,
+    loadingMore: Boolean = false,
+    onLoadMore: (() -> Unit)? = null,
 ) {
     val ranked = remember(items, query, library) {
         UnifiedSearch.merge(
@@ -92,10 +97,27 @@ fun UnifiedSearchResults(
         if (scrolledIn) UnifiedSearch.keepOrder(shown.keys, ranked) else ranked
     }
     SideEffect { shown.keys = hits.map { it.key } }
+
     val sources = remember(items) { items.keys.associateBy { it.id } }
     val answered = items.values.count { it !is SearchItemResult.Loading }
     val waiting = items.size - answered
     val failed = items.values.count { it is SearchItemResult.Error }
+
+    // Endless grid: nearing the last covers asks every source that has more for its next page.
+    // Waits for the first round to finish so a page 2 never races a source's page 1.
+    if (onLoadMore != null) {
+        val nearEnd by remember {
+            derivedStateOf {
+                val info = gridState.layoutInfo
+                val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+                info.totalItemsCount > 0 && last >= info.totalItemsCount - LOAD_MORE_AHEAD
+            }
+        }
+        LaunchedEffect(nearEnd, waiting, withMore, loadingMore, hits.size) {
+            if (nearEnd && waiting == 0 && withMore > 0 && !loadingMore && hits.isNotEmpty()) onLoadMore()
+        }
+    }
+
     var picking by remember { mutableStateOf<UnifiedSearch.Hit?>(null) }
 
     LazyVerticalGrid(
@@ -148,6 +170,22 @@ fun UnifiedSearchResults(
                         .aspectRatio(2f / 3f)
                         .kuroShimmer(RoundedCornerShape(12.dp), MaterialTheme.colorScheme.surfaceContainerHigh),
                 )
+            }
+        }
+        if (loadingMore && hits.isNotEmpty()) {
+            item(key = "loading-more", span = { GridItemSpan(maxLineSpan) }) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    KuroSpinner(size = 20.dp, strokeWidth = 3.dp)
+                    Text(
+                        text = pluralStringResource(MR.plurals.kurotoon_search_loadingMore, withMore, withMore),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         if (hits.isEmpty() && waiting == 0 && items.isNotEmpty()) {
@@ -350,6 +388,9 @@ private class ShownOrder {
 }
 
 private const val PLACEHOLDERS = 9
+
+/** How many items before the end of the grid the next pages are asked for. */
+private const val LOAD_MORE_AHEAD = 9
 
 /** The header and summary rows ahead of the first cover. */
 private const val LEADING_ITEMS = 1

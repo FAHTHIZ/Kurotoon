@@ -10,6 +10,11 @@
         <item quantity="other">%d sources could not answer</item>
     </plurals>
 
+    <plurals name="kurotoon_search_loadingMore">
+        <item quantity="one">Loading more from %d source…</item>
+        <item quantity="other">Loading more from %d sources…</item>
+    </plurals>
+
     <plurals name="kurotoon_count_series">
         <item quantity="one">%d series</item>
         <item quantity="other">%d series</item>

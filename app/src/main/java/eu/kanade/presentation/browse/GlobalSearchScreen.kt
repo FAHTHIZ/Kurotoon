@@ -54,6 +54,7 @@ fun GlobalSearchScreen(
     library: List<Manga> = emptyList(),
     onRetrySource: ((Source) -> Unit)? = null,
     onRetryFailed: (() -> Unit)? = null,
+    onLoadMore: (() -> Unit)? = null,
 ) {
     val typed = state.searchQuery.orEmpty().trim()
     val tagMatches = remember(sourceTags, typed) {
@@ -115,6 +116,9 @@ fun GlobalSearchScreen(
                 onClickItem = onClickItem,
                 onShowBySource = { onToggleMerged(false) },
                 onRetryFailed = onRetryFailed,
+                withMore = state.withMore,
+                loadingMore = state.loadingMore,
+                onLoadMore = onLoadMore,
                 header = {
                     TagBrowseRow(
                         tags = tagMatches,

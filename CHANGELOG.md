@@ -20,6 +20,7 @@ All notable changes to KuroToon are documented here. Versions follow
 - Sharing crash logs that fail shows a translatable message instead of a hard-coded English one
 
 ### Added
+- Universal search: the merged grid keeps going as you scroll. Near the end, every source that has more results is asked for its next page and new series join the grid; a source that repeats itself or fails at this point just stops adding, and keeps what it showed
 - Universal search: Retry on any source that failed or timed out asks just that source again; the merged grid has Retry all for every failed source at once
 - Universal search: once you scroll into the merged grid, sources that answer late add their series to the end instead of reshuffling the covers under your finger. Back at the top, the best matches lead again
 - Adding a store from a link (a store website's Add button or a tachiyomi:// link) opens Extensions with its sources once you confirm, instead of leaving you on the store list

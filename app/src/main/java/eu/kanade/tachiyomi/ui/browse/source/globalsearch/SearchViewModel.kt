@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.model.MangasPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -204,22 +205,75 @@ abstract class SearchViewModel(
         // The clock starts once the source is actually asked, not while it waits for a free slot
         val result = withContext(coroutineDispatcher) {
             SourceCall.ask { source.getSearchManga(1, query, source.getFilterList()) }
-        }.mapCatching { page ->
-            val hidden = hiddenSeriesIds()
-            page.mangas
-                .map { it.toDomainManga(source.id) }
-                .distinctBy { it.url }
-                .let { networkToLocalManga(it) }
-                .filter { it.favorite || it.id.toString() !in hidden }
-        }
+        }.mapCatching { page -> toLocal(source, page) to page.hasNextPage }
         currentCoroutineContext().ensureActive()
         updateItem(
             source,
             result.fold(
-                onSuccess = { SearchItemResult.Success(it) },
+                onSuccess = { (titles, hasNext) -> SearchItemResult.Success(titles, hasNextPage = hasNext) },
                 onFailure = { SearchItemResult.Error(it) },
             ),
         )
+    }
+
+    private suspend fun toLocal(source: Source, page: MangasPage): List<Manga> {
+        val hidden = hiddenSeriesIds()
+        return page.mangas
+            .map { it.toDomainManga(source.id) }
+            .distinctBy { it.url }
+            .let { networkToLocalManga(it) }
+            .filter { it.favorite || it.id.toString() !in hidden }
+    }
+
+    /**
+     * Asks every source that said it has more for its next page and adds what comes back to its
+     * list, skipping titles it already showed. A source that fails here keeps what it had and just
+     * stops offering more, so scrolling never turns a good row into an error.
+     */
+    fun loadMore() {
+        val query = lastQuery ?: return
+        val job = searchJob?.takeIf { it.isActive } ?: return
+        if (state.value.loadingMore) return
+        val more = state.value.items.filterValues { it is SearchItemResult.Success && it.hasNextPage }
+        if (more.isEmpty()) return
+        state.update { it.copy(loadingMore = true) }
+        viewModelScope.launch(Dispatchers.IO + job) {
+            try {
+                supervisorScope {
+                    more.forEach { (source, current) ->
+                        launch { loadNextPage(source, current as SearchItemResult.Success, query) }
+                    }
+                }
+            } finally {
+                state.update { it.copy(loadingMore = false) }
+            }
+        }
+    }
+
+    private suspend fun loadNextPage(source: Source, current: SearchItemResult.Success, query: String) {
+        val next = current.page + 1
+        val result = withContext(coroutineDispatcher) {
+            SourceCall.ask { source.getSearchManga(next, query, source.getFilterList()) }
+        }.mapCatching { page -> toLocal(source, page) to page.hasNextPage }
+        currentCoroutineContext().ensureActive()
+        state.update { currentState ->
+            val latest = currentState.items[source] as? SearchItemResult.Success ?: return@update currentState
+            val updated = result.fold(
+                onSuccess = { (titles, hasNext) ->
+                    val seen = latest.result.mapTo(HashSet()) { it.url }
+                    val added = titles.filter { it.url !in seen }
+                    // A page of only repeats means the source is looping; stop asking it
+                    latest.copy(
+                        result = latest.result + added,
+                        page = next,
+                        hasNextPage = hasNext && added.isNotEmpty(),
+                    )
+                },
+                onFailure = { latest.copy(hasNextPage = false) },
+            )
+            val newItems = currentState.items + (source to updated)
+            currentState.copy(items = newItems.toSortedMap(sortComparator(newItems)))
+        }
     }
 
     private fun updateItems(items: Map<Source, SearchItemResult>) {
@@ -259,9 +313,13 @@ abstract class SearchViewModel(
         val onlyShowHasResults: Boolean = false,
         val items: Map<Source, SearchItemResult> = mapOf(),
         val dialog: Dialog? = null,
+        val loadingMore: Boolean = false,
     ) {
         val progress: Int = items.count { it.value !is SearchItemResult.Loading }
         val failed: Int = items.count { it.value is SearchItemResult.Error }
+
+        /** Sources that answered and said they have another page. */
+        val withMore: Int = items.count { (it.value as? SearchItemResult.Success)?.hasNextPage == true }
         val total: Int = items.size
         val filteredItems = items.filter { (_, result) -> result.isVisible(onlyShowHasResults) }
     }
@@ -285,6 +343,8 @@ sealed interface SearchItemResult {
 
     data class Success(
         val result: List<Manga>,
+        val page: Int = 1,
+        val hasNextPage: Boolean = false,
     ) : SearchItemResult {
         val isEmpty: Boolean
             get() = result.isEmpty()
