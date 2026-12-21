@@ -110,20 +110,26 @@ fun BrowseChips(
     facetActions: FacetActions = FacetActions.None,
     extraRow: (@Composable () -> Unit)? = null,
 ) {
+    val popularLabel = stringResource(MR.strings.popular)
+    val latestLabel = stringResource(MR.strings.latest)
     Column(modifier = modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         LazyRow(
             contentPadding = PaddingValues(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item(key = "popular") {
-                SortPill(stringResource(MR.strings.popular), selectedSort == BrowseSort.Popular, onPopular)
+                SortPill(popularLabel, selectedSort == BrowseSort.Popular, onPopular)
             }
             if (supportsLatest) {
                 item(key = "latest") {
-                    SortPill(stringResource(MR.strings.latest), selectedSort == BrowseSort.Latest, onLatest)
+                    SortPill(latestLabel, selectedSort == BrowseSort.Latest, onLatest)
                 }
             }
             sorts.forEachIndexed { index, name ->
+                // A source sort named like the Popular or Latest pill would show the same word twice
+                val repeats = name.trim().equals(popularLabel, ignoreCase = true) ||
+                    (supportsLatest && name.trim().equals(latestLabel, ignoreCase = true))
+                if (repeats && selectedSort != BrowseSort.Sort(index)) return@forEachIndexed
                 item(key = "sort-$index") {
                     SortPill(name, selectedSort == BrowseSort.Sort(index), { onSort(index) })
                 }

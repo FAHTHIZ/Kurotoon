@@ -6,6 +6,7 @@ All notable changes to KuroToon are documented here. Versions follow
 ## [Unreleased]
 
 ### Fixed
+- Browsing a source no longer shows Popular twice when the source has its own sort called Popular (or Latest)
 - Search bars no longer drop letters when you type fast: a slow screen could put back the text from a keystroke earlier, so "Webtoons" came out as "Weboons"
 - Home: pull to refresh keeps each row's covers until the new ones arrive, and a row whose source fails to refresh keeps what it showed instead of turning into an error
 - Migration no longer waits forever on a source that stops answering while it fetches chapters or a cover, and leaving the screen stops those requests
