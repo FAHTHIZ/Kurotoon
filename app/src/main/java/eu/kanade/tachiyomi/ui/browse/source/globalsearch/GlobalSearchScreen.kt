@@ -102,6 +102,7 @@ class GlobalSearchScreen(
                 onRetrySource = viewModel::retry,
                 onRetryFailed = viewModel::retryFailed,
                 onLoadMore = viewModel::loadMore,
+                yourLibrary = library,
             )
         }
     }

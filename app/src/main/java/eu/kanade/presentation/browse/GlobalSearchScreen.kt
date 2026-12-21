@@ -1,9 +1,14 @@
 package eu.kanade.presentation.browse
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
@@ -15,6 +20,7 @@ import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchToolbar
+import eu.kanade.presentation.library.components.MangaComfortableGridItem
 import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
@@ -23,10 +29,12 @@ import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kurotoon.catalogue.SourceTagIndex
 import kurotoon.library.LibraryDuplicates
+import kurotoon.search.UnifiedSearch
 import kurotoon.ui.browse.RecentSearchRow
 import kurotoon.ui.browse.TagBrowseRow
 import kurotoon.ui.browse.UnifiedSearchResults
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.manga.model.asMangaCover
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
@@ -55,8 +63,23 @@ fun GlobalSearchScreen(
     onRetrySource: ((Source) -> Unit)? = null,
     onRetryFailed: (() -> Unit)? = null,
     onLoadMore: (() -> Unit)? = null,
+    yourLibrary: List<Manga> = emptyList(),
 ) {
     val typed = state.searchQuery.orEmpty().trim()
+    // Your own series answer as you type, before any source is asked
+    val libraryMatches = remember(yourLibrary, typed) {
+        val wanted = LibraryDuplicates.keyOf(typed)
+        if (wanted.length < MIN_LIBRARY_QUERY) {
+            emptyList()
+        } else {
+            yourLibrary.asSequence()
+                .filter { LibraryDuplicates.keyOf(it.title).contains(wanted) }
+                .distinctBy { LibraryDuplicates.keyOf(it.title) }
+                .sortedByDescending { UnifiedSearch.relevance(LibraryDuplicates.keyOf(it.title), wanted) }
+                .take(LIBRARY_MATCHES)
+                .toList()
+        }
+    }
     val tagMatches = remember(sourceTags, typed) {
         SourceTagIndex.matching(sourceTags, typed, if (typed.isEmpty()) IDLE_TAGS else MATCH_TAGS).map { it.name }
     }
@@ -81,9 +104,36 @@ fun GlobalSearchScreen(
         },
     ) { paddingValues ->
         if (state.items.isEmpty() &&
-            (recentSearches.isNotEmpty() || libraryTags.isNotEmpty() || tagMatches.isNotEmpty())
+            (
+                recentSearches.isNotEmpty() || libraryTags.isNotEmpty() || tagMatches.isNotEmpty() ||
+                    libraryMatches.isNotEmpty()
+                )
         ) {
             Column(modifier = Modifier.padding(paddingValues).padding(top = 8.dp)) {
+                if (libraryMatches.isNotEmpty()) {
+                    GlobalSearchResultItem(
+                        title = stringResource(MR.strings.kurotoon_search_inLibrary),
+                        subtitle = stringResource(MR.strings.kurotoon_search_pressSearch),
+                        onClick = null,
+                    ) {
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            items(libraryMatches, key = { it.id }) { manga ->
+                                Box(modifier = Modifier.width(96.dp)) {
+                                    MangaComfortableGridItem(
+                                        title = manga.title,
+                                        titleMaxLines = 2,
+                                        coverData = manga.asMangaCover(),
+                                        onClick = { onClickItem(manga) },
+                                        onLongClick = { onLongClickItem(manga) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 RecentSearchRow(
                     recent = recentSearches,
                     onSearch = onRecentSearch,
@@ -251,5 +301,7 @@ private fun CombinedResultsRow(
 }
 
 private const val COMBINED_LIMIT = 20
+private const val LIBRARY_MATCHES = 12
+private const val MIN_LIBRARY_QUERY = 2
 private const val IDLE_TAGS = 30
 private const val MATCH_TAGS = 16
