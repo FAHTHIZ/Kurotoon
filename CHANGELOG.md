@@ -7,6 +7,7 @@ All notable changes to KuroToon are documented here. Versions follow
 
 ### Fixed
 - Library updates: a source whose site is down no longer holds up the whole update. After three of its series fail in a row (no connection, timed out, blocked or server error), the rest of that source is skipped for this run and listed as skipped in update errors. Cancelling an update no longer records the series in progress as failed
+- Migration: a source that doesn't answer a search within 20 seconds counts as not having the series, so one dead site no longer stalls finding a new home for the rest
 - Universal search: a source that never answers no longer keeps the search "still asking" forever. Each source gets 20 seconds once it's actually asked (waiting in line doesn't count) and then shows as timed out
 - Home rows and a tag browsed on every source get the same 20-second limit, and a row you switch or refresh mid-load is no longer marked as failed
 - Universal search: a failed source says what went wrong in plain words (offline, timed out, blocked, server trouble) instead of a raw error, and "1 source could not answer" reads naturally

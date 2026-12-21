@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kurotoon.domain.manga.model.toDomainManga
+import kurotoon.search.SourceCall
 import tachiyomi.domain.manga.model.Manga
 
 class SmartSourceSearchEngine(extraSearchParams: String?) : BaseSmartSearchEngine<SManga>(extraSearchParams) {
@@ -23,8 +24,11 @@ class SmartSourceSearchEngine(extraSearchParams: String?) : BaseSmartSearchEngin
         }
     }
 
-    // Sources aren't main-safe: their default implementations block on the network
+    // Sources aren't main-safe: their default implementations block on the network. A source that
+    // doesn't answer in time counts as not having the series, so one dead site can't stall migration
     private fun makeSearchAction(source: Source): SearchAction<SManga> = { query ->
-        withContext(Dispatchers.IO) { source.getSearchManga(1, query, source.getFilterList()).mangas }
+        withContext(Dispatchers.IO) {
+            SourceCall.ask { source.getSearchManga(1, query, source.getFilterList()).mangas }.getOrThrow()
+        }
     }
 }
