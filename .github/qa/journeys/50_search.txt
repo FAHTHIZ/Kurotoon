@@ -1,0 +1,30 @@
+# Universal search after 30_showcase put three sources and a few series in place
+start app.kurotoon.dev
+sleep 4
+tapx Browse
+tapx Sources
+sleep 2
+tap "Global search"
+sleep 2
+shot search_idle
+# Your library answers while you type, before any source is asked
+type an
+sleep 2
+shot search_typing
+key 66
+sleep 25
+shot search_results
+scrollup
+sleep 3
+shot search_results_scrolled
+scrollup
+sleep 6
+shot search_results_more
+back
+sleep 2
+back
+sleep 2
+# Source health marks, after a search has been recorded
+tapx Sources
+sleep 2
+shot sources_health
