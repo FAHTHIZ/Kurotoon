@@ -36,6 +36,7 @@ import kurotoon.domain.source.interactor.UpdateMangaFromRemote
 import kurotoon.feature.migration.list.models.MigratingManga
 import kurotoon.feature.migration.list.models.MigratingManga.SearchResult
 import kurotoon.feature.migration.list.search.SmartSourceSearchEngine
+import kurotoon.search.SourceCall
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.interactor.GetChapterSummaryByMangaId
@@ -163,11 +164,9 @@ class MigrationListViewModel(
             }
 
             if (result != null && result.first.thumbnailUrl == null) {
-                try {
-                    updateMangaFromRemote(result.first, fetchDetails = true, manualFetch = true).getOrThrow().manga
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
+                // Best effort: a cover is nice to have, not worth waiting on a slow source for
+                SourceCall.ask {
+                    updateMangaFromRemote(result.first, fetchDetails = true, manualFetch = true).getOrThrow()
                 }
             }
 
@@ -202,11 +201,8 @@ class MigrationListViewModel(
             if (searchResult == null || (searchResult.url == manga.url && source.id == manga.source)) return null
 
             val localManga = networkToLocalManga(searchResult)
-            try {
-                updateMangaFromRemote(localManga, fetchChapters = true).getOrThrow()
-            } catch (e: Exception) {
-                logcat(LogPriority.ERROR, e)
-            }
+            SourceCall.ask { updateMangaFromRemote(localManga, fetchChapters = true).getOrThrow() }
+                .onFailure { logcat(LogPriority.ERROR, it) }
             localManga to getChapterInfo(localManga.id)
         } catch (e: CancellationException) {
             throw e
@@ -236,12 +232,10 @@ class MigrationListViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val result = migratingManga.migrationScope.async {
                 val manga = getManga.await(target) ?: return@async null
-                try {
-                    val source = sourceManager.get(manga.source)!!
+                val source = sourceManager.get(manga.source) ?: return@async null
+                SourceCall.ask {
                     updateMangaFromRemote(source = source, manga = manga, fetchChapters = true).getOrThrow().manga
-                } catch (_: Exception) {
-                    null
-                }
+                }.getOrNull()
             }
                 .await()
 
