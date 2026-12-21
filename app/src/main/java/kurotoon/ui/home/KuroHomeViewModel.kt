@@ -68,7 +68,6 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.updates.interactor.GetUpdates
 import tachiyomi.domain.updates.model.UpdatesWithRelations
-import tachiyomi.source.local.LocalSource
 import kotlin.time.Clock
 
 @Inject
@@ -132,7 +131,7 @@ class KuroHomeViewModel(
         .distinctUntilChanged()
     private val sourceIds = getEnabledSources.subscribe()
         .catch { logcat(LogPriority.ERROR, it) }
-        .map { sources -> sources.filterNot { it.id == LocalSource.ID }.map { it.id }.take(HOME_SOURCES) }
+        .map { sources -> distinctCatalogueSourceIds(sources, HOME_SOURCES) }
         .distinctUntilChanged()
 
     private val openChapterEvents = Channel<Chapter?>(Channel.UNLIMITED)

@@ -53,7 +53,9 @@ class SourcesViewModel(
     private val dialog = MutableStateFlow<Dialog?>(null)
     private val query = MutableStateFlow("")
 
+    // Each list entry is keyed "source-<key>"; a source the repository lists twice would crash it.
     private val enabledSources = getEnabledSources.subscribe()
+        .map { sources -> sources.distinctBy { it.key() } }
         .catch {
             logcat(LogPriority.ERROR, it)
             _events.send(Event.FailedFetchingSources)

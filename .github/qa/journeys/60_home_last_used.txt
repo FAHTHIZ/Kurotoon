@@ -1,0 +1,23 @@
+# Home after a source was opened from Browse. The last used source is listed twice by
+# GetEnabledSources, and 0.24.0 crashed with "Key source-<id> was already used" here.
+start app.kurotoon.dev
+sleep 4
+tapx Browse
+tapx Sources
+sleep 2
+tap MangaDex
+sleep 6
+back
+sleep 2
+tapx Home
+sleep 12
+shot home_after_last_used
+scrollup
+sleep 3
+scrollup
+sleep 3
+shot home_rows
+tapx Browse
+tapx Sources
+sleep 2
+shot sources_last_used

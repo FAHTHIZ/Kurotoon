@@ -28,11 +28,11 @@ import kurotoon.domain.manga.model.toDomainManga
 import kurotoon.prefs.KuroPreferences
 import kurotoon.search.SourceCall
 import kurotoon.ui.home.KuroHomeViewModel.SourceRow
+import kurotoon.ui.home.distinctCatalogueSourceIds
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.source.service.SourceManager
-import tachiyomi.source.local.LocalSource
 
 /**
  * One tag browsed on every enabled source that offers it as a filter, a row per source. Text
@@ -59,8 +59,8 @@ class TagEverywhereViewModel(
         val sources = runCatching { getEnabledSources.subscribe().first() }
             .onFailure { logcat(LogPriority.ERROR, it) }
             .getOrDefault(emptyList())
-            .filterNot { it.id == LocalSource.ID }
-            .mapNotNull { sourceManager.get(it.id) as? CatalogueSource }
+            .let(::distinctCatalogueSourceIds)
+            .mapNotNull { sourceManager.get(it) as? CatalogueSource }
         val matching = withContext(Dispatchers.Default) {
             sources.filter { source ->
                 runCatching { CatalogFacets.includeTag(source.getFilterList(), tag) }.getOrDefault(false)
