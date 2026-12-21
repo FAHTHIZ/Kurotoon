@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kurotoon.catalogue.SourceTagIndex
 import kurotoon.library.LibraryDuplicates
+import kurotoon.search.SourceHealth
 import kurotoon.search.UnifiedSearch
 import kurotoon.ui.browse.RecentSearchRow
 import kurotoon.ui.browse.TagBrowseRow
@@ -64,6 +65,7 @@ fun GlobalSearchScreen(
     onRetryFailed: (() -> Unit)? = null,
     onLoadMore: (() -> Unit)? = null,
     yourLibrary: List<Manga> = emptyList(),
+    healthOf: (Long) -> SourceHealth.Status = { SourceHealth.Status.Unknown },
 ) {
     val typed = state.searchQuery.orEmpty().trim()
     // Your own series answer as you type, before any source is asked
@@ -204,6 +206,7 @@ fun GlobalSearchScreen(
             onClickItem = onClickItem,
             onLongClickItem = onLongClickItem,
             onRetrySource = onRetrySource,
+            healthOf = healthOf,
         )
     }
 }
@@ -219,7 +222,10 @@ internal fun GlobalSearchContent(
     fromSourceId: Long? = null,
     header: (@Composable () -> Unit)? = null,
     onRetrySource: ((Source) -> Unit)? = null,
+    healthOf: (Long) -> SourceHealth.Status = { SourceHealth.Status.Unknown },
 ) {
+    val slow = stringResource(MR.strings.kurotoon_sources_slow)
+    val failing = stringResource(MR.strings.kurotoon_sources_failing)
     LazyColumn(
         contentPadding = contentPadding,
     ) {
@@ -230,7 +236,14 @@ internal fun GlobalSearchContent(
                     title = fromSourceId?.let {
                         "▶ ${source.name}".takeIf { source.id == fromSourceId }
                     } ?: source.name,
-                    subtitle = LocaleHelper.getLocalizedDisplayName(source.lang),
+                    subtitle = listOfNotNull(
+                        LocaleHelper.getLocalizedDisplayName(source.lang),
+                        when (healthOf(source.id)) {
+                            SourceHealth.Status.Slow -> slow
+                            SourceHealth.Status.Failing -> failing
+                            else -> null
+                        },
+                    ).joinToString(" · "),
                     onClick = { onClickSource(source) },
                     modifier = Modifier.animateItem(),
                 ) {

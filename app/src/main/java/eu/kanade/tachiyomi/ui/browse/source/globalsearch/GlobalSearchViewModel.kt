@@ -95,6 +95,11 @@ class GlobalSearchViewModel(
         }
     }
 
+    /** How each source has answered lately, as of opening the screen. */
+    val sourceHealth: Map<Long, SourceHealth.Status> by lazy {
+        kuroPreferences.sourceHealth.get().mapValues { (_, samples) -> SourceHealth.status(samples) }
+    }
+
     override fun askOrder(sources: List<Source>): List<Source> =
         SourceHealth.askOrder(sources, { it.id }, kuroPreferences.sourceHealth.get())
 

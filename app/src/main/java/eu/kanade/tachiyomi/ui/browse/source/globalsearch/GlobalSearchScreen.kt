@@ -21,6 +21,7 @@ import kotlinx.coroutines.withContext
 import kurotoon.app.di.appGraph
 import kurotoon.catalogue.SourceTagIndex
 import kurotoon.library.LibraryTags
+import kurotoon.search.SourceHealth
 import kurotoon.ui.catalogue.TagEverywhereScreen
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.presentation.core.screens.LoadingScreen
@@ -103,6 +104,7 @@ class GlobalSearchScreen(
                 onRetryFailed = viewModel::retryFailed,
                 onLoadMore = viewModel::loadMore,
                 yourLibrary = library,
+                healthOf = { viewModel.sourceHealth[it] ?: SourceHealth.Status.Unknown },
             )
         }
     }

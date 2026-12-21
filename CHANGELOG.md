@@ -24,6 +24,7 @@ All notable changes to KuroToon are documented here. Versions follow
 
 ### Added
 - Universal search shows matching series from your library while you type, before any source is asked
+- Universal search: each source's row says "Slow lately" or "Often failing" next to its language, the same as Browse
 - **Source health**: KuroToon remembers how each source answered your last ten universal searches. Sources that usually answer fast are asked first, so the merged grid fills sooner, and Browse marks a source as "Slow lately" or "Often failing". It's all kept on your phone
 - Universal search: the merged grid keeps going as you scroll. Near the end, every source that has more results is asked for its next page and new series join the grid; a source that repeats itself or fails at this point just stops adding, and keeps what it showed
 - Copies of a series linked to the same tracker entry (AniList, MyAnimeList and the rest) count as one series even when the sites title them differently, so merged chapters and "Next up, on <source>" find them too
