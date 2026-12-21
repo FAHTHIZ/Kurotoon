@@ -298,14 +298,29 @@ fun SearchToolbar(
     val currentOnChangeSearchQuery by rememberUpdatedState(onChangeSearchQuery)
     val searchOpen by rememberUpdatedState(searchQuery != null)
 
+    // What the field already sent up. The screen's state echoes each of these back a moment later,
+    // and an echo that lands after the next keystroke must not overwrite it, or fast typing drops letters
+    val sent = remember { ArrayDeque<String>() }
     LaunchedEffect(searchFieldState) {
         snapshotFlow { searchFieldState.text.toString() }
             .drop(1)
-            .collect { if (searchOpen) currentOnChangeSearchQuery(it) }
+            .collect {
+                if (!searchOpen) return@collect
+                sent.addLast(it)
+                if (sent.size > MAX_PENDING_ECHOES) sent.removeFirst()
+                currentOnChangeSearchQuery(it)
+            }
     }
     LaunchedEffect(searchQuery) {
+        val echo = searchQuery != null && searchQuery in sent
+        if (echo) {
+            while (sent.isNotEmpty() && sent.removeFirst() != searchQuery) Unit
+        } else {
+            sent.clear()
+        }
         when {
             searchQuery == null -> searchFieldState.clearText()
+            echo -> Unit
             searchQuery != searchFieldState.text.toString() -> {
                 searchFieldState.setTextAndPlaceCursorAtEnd(searchQuery)
             }
@@ -460,3 +475,5 @@ sealed interface AppBar {
         val onClick: () -> Unit,
     ) : AppBarAction
 }
+
+private const val MAX_PENDING_ECHOES = 64
