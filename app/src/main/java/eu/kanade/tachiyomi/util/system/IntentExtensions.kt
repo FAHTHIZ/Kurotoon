@@ -30,6 +30,12 @@ fun Uri.toShareIntent(context: Context, type: String = "image/*", message: Strin
 
     return Intent.createChooser(shareIntent, context.stringResource(MR.strings.action_share)).apply {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        if (uri.scheme == "content") {
+            // The share sheet itself reads the file for its preview. Without its own temporary grant
+            // that read is denied (seen as a FileProvider permission denial when sharing crash logs).
+            clipData = ClipData.newRawUri(null, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
     }
 }
 
