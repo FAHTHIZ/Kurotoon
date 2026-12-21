@@ -12,6 +12,8 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.domain.source.interactor.GetEnabledSources
 import eu.kanade.tachiyomi.source.CatalogueSource
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -24,6 +26,7 @@ import kurotoon.catalogue.CatalogFacets
 import kurotoon.catalogue.HiddenTags
 import kurotoon.domain.manga.model.toDomainManga
 import kurotoon.prefs.KuroPreferences
+import kurotoon.search.SourceCall
 import kurotoon.ui.home.KuroHomeViewModel.SourceRow
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -79,13 +82,14 @@ class TagEverywhereViewModel(
     private suspend fun loadRow(source: CatalogueSource) {
         update(source.id) { it.copy(items = null, failed = false) }
         val hidden = HiddenTags.parse(kuroPreferences.hiddenTags.get())
-        val result = runCatching {
-            val page = withContext(Dispatchers.IO) {
+        val result = withContext(Dispatchers.IO) {
+            SourceCall.ask {
                 val filters = source.getFilterList()
                 CatalogFacets.includeTag(filters, tag)
                 HiddenTags.excludeIn(filters, hidden)
                 source.getSearchManga(1, "", filters)
             }
+        }.mapCatching { page ->
             page.mangas
                 .map { it.toDomainManga(source.id) }
                 .distinctBy { it.url }
@@ -93,6 +97,8 @@ class TagEverywhereViewModel(
                 .filterNot { HiddenTags.hides(it.genre, hidden) }
                 .take(ROW_LIMIT)
         }
+        // A row cancelled while saving its titles must not be marked failed
+        currentCoroutineContext().ensureActive()
         result.exceptionOrNull()?.let { logcat(LogPriority.WARN, it) { "Tag row failed for ${source.name}" } }
         update(source.id) { it.copy(items = result.getOrNull(), failed = result.isFailure) }
     }

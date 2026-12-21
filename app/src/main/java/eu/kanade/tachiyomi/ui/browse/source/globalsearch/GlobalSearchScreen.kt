@@ -99,6 +99,8 @@ class GlobalSearchScreen(
                 onToggleMerged = viewModel::setMerged,
                 // Library matches only join the merged grid once a search has run
                 library = if (state.items.isEmpty()) emptyList() else library,
+                onRetrySource = viewModel::retry,
+                onRetryFailed = viewModel::retryFailed,
             )
         }
     }

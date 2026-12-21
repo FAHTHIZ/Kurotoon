@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -16,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,7 +25,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +56,8 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.asMangaCover
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.Badge
+import tachiyomi.presentation.core.components.material.KuroTextButton
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -68,14 +74,24 @@ fun UnifiedSearchResults(
     onClickItem: (Manga) -> Unit,
     onShowBySource: () -> Unit,
     header: @Composable () -> Unit = {},
+    onRetryFailed: (() -> Unit)? = null,
 ) {
-    val hits = remember(items, query, library) {
+    val ranked = remember(items, query, library) {
         UnifiedSearch.merge(
             results = items.values.filterIsInstance<SearchItemResult.Success>().map { it.result },
             query = query,
             library = library,
         )
     }
+    val gridState = rememberLazyGridState()
+    // Past the header and summary the reader is looking at covers: late answers then add to the end
+    // instead of reshuffling the grid. Back at the top the best matches are ranked first again.
+    val scrolledIn by remember { derivedStateOf { gridState.firstVisibleItemIndex > LEADING_ITEMS } }
+    val shown = remember(query) { ShownOrder() }
+    val hits = remember(ranked, scrolledIn) {
+        if (scrolledIn) UnifiedSearch.keepOrder(shown.keys, ranked) else ranked
+    }
+    SideEffect { shown.keys = hits.map { it.key } }
     val sources = remember(items) { items.keys.associateBy { it.id } }
     val answered = items.values.count { it !is SearchItemResult.Loading }
     val waiting = items.size - answered
@@ -83,6 +99,7 @@ fun UnifiedSearchResults(
     var picking by remember { mutableStateOf<UnifiedSearch.Hit?>(null) }
 
     LazyVerticalGrid(
+        state = gridState,
         columns = GridCells.Adaptive(108.dp),
         contentPadding = PaddingValues(
             start = 12.dp,
@@ -102,6 +119,7 @@ fun UnifiedSearchResults(
                 waiting = waiting,
                 failed = failed,
                 onShowBySource = onShowBySource,
+                onRetryFailed = onRetryFailed,
             )
         }
         itemsIndexed(hits, key = { _, hit -> "hit-${hit.key}" }) { index, hit ->
@@ -160,6 +178,7 @@ private fun SearchSummary(
     waiting: Int,
     failed: Int,
     onShowBySource: () -> Unit,
+    onRetryFailed: (() -> Unit)?,
 ) {
     if (total == 0) return
     Column(
@@ -182,30 +201,48 @@ private fun SearchSummary(
             }
         }
         if (failed > 0 && waiting == 0) {
-            Row(
-                modifier = Modifier
-                    .kuroBounceClickable(onClick = onShowBySource)
-                    .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f), CircleShape)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            FlowRow(
+                itemVerticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Icon(
-                    MaterialSymbols.Rounded.Error,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(16.dp),
-                )
-                Text(
-                    text = stringResource(MR.strings.kurotoon_search_failed, failed),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                Text(
-                    text = stringResource(MR.strings.kurotoon_search_seeBySource),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                Row(
+                    modifier = Modifier
+                        .kuroBounceClickable(onClick = onShowBySource)
+                        .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f), CircleShape)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        MaterialSymbols.Rounded.Error,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = pluralStringResource(MR.plurals.kurotoon_search_failed, failed, failed),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                    Text(
+                        text = stringResource(MR.strings.kurotoon_search_seeBySource),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                if (onRetryFailed != null) {
+                    KuroTextButton(
+                        onClick = onRetryFailed,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = stringResource(MR.strings.kurotoon_search_retryFailed),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
             }
         }
     }
@@ -307,4 +344,12 @@ private fun CopyPickerSheet(
     }
 }
 
+/** The keys laid out last frame; a plain holder so writing it doesn't recompose. */
+private class ShownOrder {
+    var keys: List<String> = emptyList()
+}
+
 private const val PLACEHOLDERS = 9
+
+/** The header and summary rows ahead of the first cover. */
+private const val LEADING_ITEMS = 1

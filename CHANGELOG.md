@@ -6,6 +6,9 @@ All notable changes to KuroToon are documented here. Versions follow
 ## [Unreleased]
 
 ### Fixed
+- Universal search: a source that never answers no longer keeps the search "still asking" forever. Each source gets 20 seconds once it's actually asked (waiting in line doesn't count) and then shows as timed out
+- Home rows and a tag browsed on every source get the same 20-second limit, and a row you switch or refresh mid-load is no longer marked as failed
+- Universal search: a failed source says what went wrong in plain words (offline, timed out, blocked, server trouble) instead of a raw error, and "1 source could not answer" reads naturally
 - Series page: opening a chapter and leaving it on its first page now switches the button to Resume, matching Home
 - Keiyoushi and other stores that moved to the new single-file index (index.pb) work again: old index.min.json links, tachiyomi:// links and backups fall back to the new index, and a store you already added keeps listing its extensions and moves to the new address on the next refresh
 - Store links copied as github.com/…/raw/… resolve to the file itself; the add dialog's hint mentions index.pb
@@ -17,6 +20,8 @@ All notable changes to KuroToon are documented here. Versions follow
 - Sharing crash logs that fail shows a translatable message instead of a hard-coded English one
 
 ### Added
+- Universal search: Retry on any source that failed or timed out asks just that source again; the merged grid has Retry all for every failed source at once
+- Universal search: once you scroll into the merged grid, sources that answer late add their series to the end instead of reshuffling the covers under your finger. Back at the top, the best matches lead again
 - Adding a store from a link (a store website's Add button or a tachiyomi:// link) opens Extensions with its sources once you confirm, instead of leaving you on the store list
 - With no extensions yet, Add store opens the add dialog straight away and comes back to Extensions once the store is in, so the list fills without extra steps
 - Adding an extension store accepts the link however you copied it: a GitHub page, an add-repo link, a folder or a link without https:// all resolve to the store index. A Paste button fills the field, and a link that fails says whether nothing is there, it isn't a store, or you're offline

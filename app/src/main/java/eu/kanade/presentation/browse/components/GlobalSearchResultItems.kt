@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +37,7 @@ import kurotoon.icons.materialsymbols.MaterialSymbols
 import kurotoon.icons.materialsymbols.rounded.KeyboardArrowRight
 import kurotoon.icons.materialsymbols.roundedfilled.Error
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.KuroTextButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -157,9 +159,12 @@ fun GlobalSearchLoadingResultItem() {
     }
 }
 
-/** A compact inline card for a source that failed, so one broken source doesn't shout over the rest. */
+/**
+ * A compact inline card for a source that failed, so one broken source doesn't shout over the rest.
+ * [onRetry] adds a Retry that asks just this source again.
+ */
 @Composable
-fun GlobalSearchErrorResultItem(message: String?) {
+fun GlobalSearchErrorResultItem(message: String?, onRetry: (() -> Unit)? = null) {
     Row(
         modifier = Modifier
             .padding(
@@ -184,6 +189,19 @@ fun GlobalSearchErrorResultItem(message: String?) {
             style = MaterialTheme.typography.bodySmall,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
+        if (onRetry != null) {
+            KuroTextButton(
+                onClick = onRetry,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    text = stringResource(MR.strings.action_retry),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
     }
 }

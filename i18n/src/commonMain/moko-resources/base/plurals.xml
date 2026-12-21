@@ -5,6 +5,11 @@
         <item quantity="other">%d chapters in the queue</item>
     </plurals>
 
+    <plurals name="kurotoon_search_failed">
+        <item quantity="one">%d source could not answer</item>
+        <item quantity="other">%d sources could not answer</item>
+    </plurals>
+
     <plurals name="kurotoon_count_series">
         <item quantity="one">%d series</item>
         <item quantity="other">%d series</item>

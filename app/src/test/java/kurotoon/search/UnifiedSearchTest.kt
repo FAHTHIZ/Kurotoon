@@ -70,4 +70,27 @@ class UnifiedSearchTest {
         val hits = UnifiedSearch.merge(listOf(listOf(manga("X", 1), manga("X", 1).copy(url = "/b"))), query = "x")
         hits.single().sourceCount shouldBe 1
     }
+
+    private fun hit(key: String, sources: Int = 1) =
+        UnifiedSearch.Hit(key, manga(key, 1), (1..sources).map { manga(key, it.toLong()) })
+
+    @Test
+    fun `keepOrder leaves shown hits in place and appends new ones`() {
+        val fresh = listOf(hit("c"), hit("a", sources = 2), hit("d"), hit("b"))
+        UnifiedSearch.keepOrder(listOf("a", "b"), fresh).map { it.key } shouldBe listOf("a", "b", "c", "d")
+    }
+
+    @Test
+    fun `keepOrder uses the fresh copies and drops vanished hits`() {
+        val fresh = listOf(hit("b"), hit("a", sources = 3))
+        val laidOut = UnifiedSearch.keepOrder(listOf("a", "gone", "b"), fresh)
+        laidOut.map { it.key } shouldBe listOf("a", "b")
+        laidOut.first().sourceCount shouldBe 3
+    }
+
+    @Test
+    fun `keepOrder with nothing shown is the fresh order`() {
+        val fresh = listOf(hit("b"), hit("a"))
+        UnifiedSearch.keepOrder(emptyList(), fresh) shouldBe fresh
+    }
 }

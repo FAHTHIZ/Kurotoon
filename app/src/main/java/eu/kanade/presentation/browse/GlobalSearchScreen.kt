@@ -8,12 +8,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.browse.components.GlobalSearchCardRow
 import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchToolbar
+import eu.kanade.presentation.util.formattedMessage
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
@@ -50,6 +52,8 @@ fun GlobalSearchScreen(
     merged: Boolean = false,
     onToggleMerged: ((Boolean) -> Unit)? = null,
     library: List<Manga> = emptyList(),
+    onRetrySource: ((Source) -> Unit)? = null,
+    onRetryFailed: (() -> Unit)? = null,
 ) {
     val typed = state.searchQuery.orEmpty().trim()
     val tagMatches = remember(sourceTags, typed) {
@@ -110,6 +114,7 @@ fun GlobalSearchScreen(
                 getManga = getManga,
                 onClickItem = onClickItem,
                 onShowBySource = { onToggleMerged(false) },
+                onRetryFailed = onRetryFailed,
                 header = {
                     TagBrowseRow(
                         tags = tagMatches,
@@ -144,6 +149,7 @@ fun GlobalSearchScreen(
             onClickSource = onClickSource,
             onClickItem = onClickItem,
             onLongClickItem = onLongClickItem,
+            onRetrySource = onRetrySource,
         )
     }
 }
@@ -158,6 +164,7 @@ internal fun GlobalSearchContent(
     onLongClickItem: (Manga) -> Unit,
     fromSourceId: Long? = null,
     header: (@Composable () -> Unit)? = null,
+    onRetrySource: ((Source) -> Unit)? = null,
 ) {
     LazyColumn(
         contentPadding = contentPadding,
@@ -186,7 +193,10 @@ internal fun GlobalSearchContent(
                             )
                         }
                         is SearchItemResult.Error -> {
-                            GlobalSearchErrorResultItem(message = result.throwable.message)
+                            GlobalSearchErrorResultItem(
+                                message = with(LocalContext.current) { result.throwable.formattedMessage },
+                                onRetry = onRetrySource?.let { retry -> { retry(source) } },
+                            )
                         }
                     }
                 }

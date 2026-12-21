@@ -10,17 +10,19 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.Source
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import kurotoon.domain.manga.model.toDomainManga
+import kurotoon.search.SourceCall
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
@@ -143,9 +145,13 @@ abstract class SearchViewModel(
         this.lastSourceFilter = sourceFilter
         onSearch()
 
+        // Everything one search starts (the first round and any retries) lives under one job, so a new
+        // query cancels all of it and a late answer can never land in the next search's results
         searchJob?.cancel()
+        val job = SupervisorJob(viewModelScope.coroutineContext[Job])
+        searchJob = job
 
-        searchJob = viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(Dispatchers.IO + job) {
             val sources = getSelectedSources()
 
             // Reuse previous results if possible
@@ -162,38 +168,58 @@ abstract class SearchViewModel(
                 )
             }
 
-            sources.map { source ->
-                async {
-                    if (state.value.items[source] !is SearchItemResult.Loading) {
-                        return@async
-                    }
-
-                    try {
-                        val page = withContext(coroutineDispatcher) {
-                            source.getSearchManga(1, query, source.getFilterList())
-                        }
-
-                        val titles = page.mangas
-                            .map { it.toDomainManga(source.id) }
-                            .distinctBy { it.url }
-                            .let { networkToLocalManga(it) }
-                            .let { found ->
-                                val hidden = hiddenSeriesIds()
-                                found.filter { it.favorite || it.id.toString() !in hidden }
-                            }
-
-                        if (isActive) {
-                            updateItem(source, SearchItemResult.Success(titles))
-                        }
-                    } catch (e: Exception) {
-                        if (isActive) {
-                            updateItem(source, SearchItemResult.Error(e))
-                        }
-                    }
-                }
+            supervisorScope {
+                sources
+                    .filter { state.value.items[it] is SearchItemResult.Loading }
+                    .forEach { source -> launch { searchSource(source, query) } }
             }
-                .awaitAll()
         }
+    }
+
+    /** Asks [source] again; used by the Retry on a source that failed or timed out. */
+    fun retry(source: Source) {
+        retry(listOf(source))
+    }
+
+    /** Asks every source that failed this search again, leaving the ones that answered alone. */
+    fun retryFailed() {
+        retry(state.value.items.filterValues { it is SearchItemResult.Error }.keys.toList())
+    }
+
+    private fun retry(sources: List<Source>) {
+        val query = lastQuery ?: return
+        val job = searchJob?.takeIf { it.isActive } ?: return
+        if (sources.isEmpty()) return
+        sources.forEach { updateItem(it, SearchItemResult.Loading) }
+        sources.forEach { source ->
+            viewModelScope.launch(Dispatchers.IO + job) { searchSource(source, query) }
+        }
+    }
+
+    /**
+     * One source's first page for [query]. A source gets [SourceCall.TIMEOUT] to answer so one slow site
+     * can't keep the whole search “still asking”; it ends as a timed-out error that can be retried.
+     */
+    private suspend fun searchSource(source: Source, query: String) {
+        // The clock starts once the source is actually asked, not while it waits for a free slot
+        val result = withContext(coroutineDispatcher) {
+            SourceCall.ask { source.getSearchManga(1, query, source.getFilterList()) }
+        }.mapCatching { page ->
+            val hidden = hiddenSeriesIds()
+            page.mangas
+                .map { it.toDomainManga(source.id) }
+                .distinctBy { it.url }
+                .let { networkToLocalManga(it) }
+                .filter { it.favorite || it.id.toString() !in hidden }
+        }
+        currentCoroutineContext().ensureActive()
+        updateItem(
+            source,
+            result.fold(
+                onSuccess = { SearchItemResult.Success(it) },
+                onFailure = { SearchItemResult.Error(it) },
+            ),
+        )
     }
 
     private fun updateItems(items: Map<Source, SearchItemResult>) {
@@ -235,6 +261,7 @@ abstract class SearchViewModel(
         val dialog: Dialog? = null,
     ) {
         val progress: Int = items.count { it.value !is SearchItemResult.Loading }
+        val failed: Int = items.count { it.value is SearchItemResult.Error }
         val total: Int = items.size
         val filteredItems = items.filter { (_, result) -> result.isVisible(onlyShowHasResults) }
     }

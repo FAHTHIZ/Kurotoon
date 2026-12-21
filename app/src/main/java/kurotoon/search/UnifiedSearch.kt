@@ -51,6 +51,20 @@ object UnifiedSearch {
             )
     }
 
+    /**
+     * [fresh] laid out so the hits in [shown] keep the places they already have and anything new
+     * goes after them, in [fresh]'s order. Used while the reader is scrolled into the grid and more
+     * sources are still answering, so covers don't jump under their finger. Hits that disappeared
+     * are dropped; a hit that gained a source keeps its place with the updated copies.
+     */
+    fun keepOrder(shown: List<String>, fresh: List<Hit>): List<Hit> {
+        if (shown.isEmpty()) return fresh
+        val byKey = fresh.associateBy { it.key }
+        val kept = shown.mapNotNull { byKey[it] }
+        val keptKeys = kept.mapTo(HashSet(kept.size)) { it.key }
+        return kept + fresh.filter { it.key !in keptKeys }
+    }
+
     /** 3 for the exact title, 2 when it starts with the query, 1 when it contains it, 0 otherwise. */
     fun relevance(key: String, wanted: String): Int = when {
         wanted.isEmpty() -> 0

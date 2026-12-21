@@ -17,6 +17,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -47,6 +49,7 @@ import kurotoon.library.StalledList
 import kurotoon.prefs.KuroPreferences
 import kurotoon.schedule.ScheduleLoader
 import kurotoon.schedule.WeeklySchedule
+import kurotoon.search.SourceCall
 import logcat.LogPriority
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.util.system.logcat
@@ -280,8 +283,8 @@ class KuroHomeViewModel(
         val search = row.savedSearch
         val pickTag = row.pickTag
         val hidden = HiddenTags.parse(kuroPreferences.hiddenTags.get())
-        val result = runCatching {
-            val page = withContext(Dispatchers.IO) {
+        val result = withContext(Dispatchers.IO) {
+            SourceCall.ask {
                 if (pickTag != null && source is CatalogueSource) {
                     val filters = source.getFilterList()
                     CatalogFacets.includeTag(filters, pickTag)
@@ -297,6 +300,7 @@ class KuroHomeViewModel(
                     source.getPopularManga(1)
                 }
             }
+        }.mapCatching { page ->
             page.mangas
                 .map { it.toDomainManga(source.id) }
                 .distinctBy { it.url }
@@ -306,6 +310,8 @@ class KuroHomeViewModel(
                 .filterNot { pickTag != null && it.favorite }
                 .take(ROW_LIMIT)
         }
+        // A row cancelled while saving its titles must not be marked failed
+        currentCoroutineContext().ensureActive()
         result.exceptionOrNull()?.let { logcat(LogPriority.WARN, it) { "Home row failed for ${source.name}" } }
         val fresh = search?.let { saved -> result.getOrNull()?.let { markSeen(saved, it) } }.orEmpty()
         updateRow(row.key) { it.copy(items = result.getOrNull(), failed = result.isFailure, freshUrls = fresh) }
