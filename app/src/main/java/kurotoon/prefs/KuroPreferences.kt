@@ -6,6 +6,7 @@ import dev.zacsweers.metro.SingleIn
 import kurotoon.catalogue.RecentSearches
 import kurotoon.catalogue.SavedSearch
 import kurotoon.catalogue.SavedSearches
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 
 /** Settings that only exist in KuroToon. */
@@ -153,7 +154,8 @@ class KuroPreferences(private val preferenceStore: PreferenceStore) {
 
     /** How each source has answered universal searches lately; see [kurotoon.search.SourceHealth]. */
     val sourceHealth = preferenceStore.getObjectFromString<Map<Long, List<kurotoon.search.SourceHealth.Sample>>>(
-        key = "kurotoon_source_health",
+        // Speeds depend on this phone's network, so it stays out of backups
+        key = Preference.appStateKey("kurotoon_source_health"),
         defaultValue = emptyMap(),
         serializer = kurotoon.search.SourceHealth::encode,
         deserializer = kurotoon.search.SourceHealth::decode,
