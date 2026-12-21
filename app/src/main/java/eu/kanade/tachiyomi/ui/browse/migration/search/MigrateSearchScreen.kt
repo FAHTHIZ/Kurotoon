@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import kurotoon.feature.migration.dialog.MigrateMangaDialog
 import kurotoon.feature.migration.list.MigrationListScreen
+import kurotoon.ui.util.OnBackOnline
 
 class MigrateSearchScreen(private val mangaId: Long) : Screen() {
 
@@ -23,6 +24,7 @@ class MigrateSearchScreen(private val mangaId: Long) : Screen() {
             assistedMetroViewModel<MigrateSearchViewModel, MigrateSearchViewModel.Factory> { create(mangaId = mangaId) }
         val state by viewModel.state.collectAsState()
 
+        OnBackOnline(viewModel::retryFailed)
         MigrateSearchScreen(
             state = state,
             fromSourceId = state.from?.source,
