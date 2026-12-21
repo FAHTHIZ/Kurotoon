@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kurotoon.icons.materialsymbols.MaterialSymbols
 import kurotoon.icons.materialsymbols.rounded.Keep
 import kurotoon.icons.materialsymbols.roundedfilled.Keep
+import kurotoon.search.SourceHealth
 import kurotoon.ui.KuroAlertDialog
 import kurotoon.ui.KuroSectionHeader
 import kurotoon.ui.browse.SourceFilterField
@@ -129,6 +130,7 @@ fun SourcesScreen(
                         is SourceUiModel.Item -> SourceItem(
                             modifier = Modifier.animateItem(),
                             source = model.source,
+                            health = state.health[model.source.id],
                             onClickItem = onClickItem,
                             onLongClickItem = onLongClickItem,
                             onClickPin = onClickPin,
@@ -159,6 +161,7 @@ private fun SourceHeader(
 @Composable
 private fun SourceItem(
     source: Source,
+    health: SourceHealth.Status?,
     onClickItem: (Source, Listing) -> Unit,
     onLongClickItem: (Source) -> Unit,
     onClickPin: (Source) -> Unit,
@@ -190,12 +193,19 @@ private fun SourceItem(
                 .weight(1f)
                 .padding(horizontal = 12.dp),
         ) {
-            Text(
-                text = source.name,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = source.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                SourceHealthPill(health)
+            }
             Row(
                 modifier = Modifier.padding(top = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -227,6 +237,28 @@ private fun SourceItem(
             onClick = { onClickPin(source) },
         )
     }
+}
+
+/** A quiet tag on a source that universal search found slow or failing lately; nothing otherwise. */
+@Composable
+private fun SourceHealthPill(health: SourceHealth.Status?) {
+    val colors = MaterialTheme.colorScheme
+    val (text, tint) = when (health) {
+        SourceHealth.Status.Slow -> stringResource(MR.strings.kurotoon_sources_slow) to colors.tertiary
+        SourceHealth.Status.Failing -> stringResource(MR.strings.kurotoon_sources_failing) to colors.error
+        else -> return
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = tint,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(tint.copy(alpha = 0.14f))
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    )
 }
 
 @Composable

@@ -1697,6 +1697,8 @@
     <string name="kurotoon.search.summary">%1$d series · %2$d of %3$d sources answered</string>
     <string name="kurotoon.search.stillAsking">Still asking %d more…</string>
     <string name="kurotoon.search.retryFailed">Retry all</string>
+    <string name="kurotoon.sources.slow">Slow lately</string>
+    <string name="kurotoon.sources.failing">Often failing</string>
     <string name="kurotoon.update.sourceSkipped">Skipped: the source kept failing, so the rest of it waits for the next update</string>
     <string name="kurotoon.search.seeBySource">See by source</string>
     <string name="kurotoon.search.nothing">Nothing matched on any source yet</string>

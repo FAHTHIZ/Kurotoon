@@ -14,6 +14,7 @@ import kurotoon.catalogue.RecentSearches
 import kurotoon.prefs.KuroPreferences
 import kurotoon.rewards.RewardEvent
 import kurotoon.rewards.RewardsStore
+import kurotoon.search.SourceHealth
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
@@ -91,6 +92,18 @@ class GlobalSearchViewModel(
         rewardsStore.track(RewardEvent.SEARCH)
         state.value.searchQuery?.let { query ->
             kuroPreferences.recentSearches.getAndSet { RecentSearches.add(it, query) }
+        }
+    }
+
+    override fun askOrder(sources: List<Source>): List<Source> =
+        SourceHealth.askOrder(sources, { it.id }, kuroPreferences.sourceHealth.get())
+
+    override fun onSourceAnswered(source: Source, ok: Boolean, millis: Long) {
+        // Sources answer from several threads, and getAndSet is a separate read and write
+        synchronized(kuroPreferences.sourceHealth) {
+            kuroPreferences.sourceHealth.getAndSet {
+                SourceHealth.record(it, source.id, SourceHealth.Sample(ok, millis))
+            }
         }
     }
 

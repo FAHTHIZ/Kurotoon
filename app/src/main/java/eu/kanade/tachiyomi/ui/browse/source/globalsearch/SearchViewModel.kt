@@ -30,6 +30,7 @@ import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.isLocal
+import kotlin.time.TimeSource
 
 abstract class SearchViewModel(
     initialState: State = State(),
@@ -133,6 +134,12 @@ abstract class SearchViewModel(
     /** Called once for each new search that actually runs. */
     protected open fun onSearch() = Unit
 
+    /** The order to ask [sources] in; the shown order is [sortComparator]'s either way. */
+    protected open fun askOrder(sources: List<Source>): List<Source> = sources
+
+    /** Called with how a source's first page went, timed from when it was actually asked. */
+    protected open fun onSourceAnswered(source: Source, ok: Boolean, millis: Long) = Unit
+
     fun search() {
         val query = state.value.searchQuery
         val sourceFilter = state.value.sourceFilter
@@ -170,8 +177,7 @@ abstract class SearchViewModel(
             }
 
             supervisorScope {
-                sources
-                    .filter { state.value.items[it] is SearchItemResult.Loading }
+                askOrder(sources.filter { state.value.items[it] is SearchItemResult.Loading })
                     .forEach { source -> launch { searchSource(source, query) } }
             }
         }
@@ -204,7 +210,9 @@ abstract class SearchViewModel(
     private suspend fun searchSource(source: Source, query: String) {
         // The clock starts once the source is actually asked, not while it waits for a free slot
         val result = withContext(coroutineDispatcher) {
+            val asked = TimeSource.Monotonic.markNow()
             SourceCall.ask { source.getSearchManga(1, query, source.getFilterList()) }
+                .also { onSourceAnswered(source, it.isSuccess, asked.elapsedNow().inWholeMilliseconds) }
         }.mapCatching { page -> toLocal(source, page) to page.hasNextPage }
         currentCoroutineContext().ensureActive()
         updateItem(

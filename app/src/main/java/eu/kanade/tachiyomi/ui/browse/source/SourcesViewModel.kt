@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kurotoon.prefs.KuroPreferences
+import kurotoon.search.SourceHealth
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.model.Pin
@@ -63,7 +64,8 @@ class SourcesViewModel(
         dialog,
         query,
         kuroPreferences.recentSearches.changes(),
-    ) { sources, dialog, query, recent ->
+        kuroPreferences.sourceHealth.changes(),
+    ) { sources, dialog, query, recent, health ->
         State(
             dialog = dialog,
             isLoading = false,
@@ -71,6 +73,7 @@ class SourcesViewModel(
             sourceCount = sources.size,
             query = query,
             recentSearches = recent,
+            health = health.mapValues { (_, samples) -> SourceHealth.status(samples) },
         )
     }
         .flowOn(Dispatchers.IO)
@@ -148,6 +151,8 @@ class SourcesViewModel(
         val sourceCount: Int = items.count { it is SourceUiModel.Item },
         val query: String = "",
         val recentSearches: List<String> = emptyList(),
+        /** Sources universal search found slow or failing lately, by id. */
+        val health: Map<Long, SourceHealth.Status> = emptyMap(),
     ) {
         val isEmpty = sourceCount == 0
         val showFilter = query.isNotEmpty() || sourceCount >= FILTER_THRESHOLD

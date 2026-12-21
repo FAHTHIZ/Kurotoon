@@ -151,6 +151,14 @@ class KuroPreferences(private val preferenceStore: PreferenceStore) {
         deserializer = SavedSearches::decode,
     )
 
+    /** How each source has answered universal searches lately; see [kurotoon.search.SourceHealth]. */
+    val sourceHealth = preferenceStore.getObjectFromString<Map<Long, List<kurotoon.search.SourceHealth.Sample>>>(
+        key = "kurotoon_source_health",
+        defaultValue = emptyMap(),
+        serializer = kurotoon.search.SourceHealth::encode,
+        deserializer = kurotoon.search.SourceHealth::decode,
+    )
+
     /** Recent Universal Search queries, newest first. */
     val recentSearches = preferenceStore.getObjectFromString<List<String>>(
         key = "kurotoon_recent_searches",
