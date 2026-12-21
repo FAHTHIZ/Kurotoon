@@ -6,12 +6,15 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.network.await
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.parseAs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import okhttp3.Request
 import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.domain.release.model.Release
 import tachiyomi.domain.release.service.ReleaseService
@@ -26,11 +29,18 @@ class ReleaseServiceImpl(
 
     override suspend fun latest(arguments: GetApplicationRelease.Arguments): Release? {
         val release = withContext(Dispatchers.IO) {
-            with(json) {
-                networkService.client
-                    .newCall(GET("https://api.github.com/repos/${arguments.repository}/releases/latest"))
-                    .awaitSuccess()
-                    .parseAs<GithubRelease>()
+            try {
+                with(json) {
+                    networkService.client
+                        .newCall(GET("https://api.github.com/repos/${arguments.repository}/releases/latest"))
+                        .awaitSuccess()
+                        .parseAs<GithubRelease>()
+                }
+            } catch (e: HttpException) {
+                // The API allows 60 anonymous requests an hour per IP, and mobile networks share IPs,
+                // so 403/429 is common. The release page itself isn't limited that way.
+                if (e.code != 403 && e.code != 429) throw e
+                latestFromReleasePage(arguments.repository) ?: throw e
             }
         }
 
@@ -46,6 +56,15 @@ class ReleaseServiceImpl(
         )
     }
 
+    /** Follows github.com's /releases/latest redirect to the tag, without the rate-limited API. */
+    private suspend fun latestFromReleasePage(repository: String): GithubRelease? {
+        val request = Request.Builder().url("https://github.com/$repository/releases/latest").head().build()
+        val finalUrl = networkService.client.newCall(request).await().use { response ->
+            response.request.url.toString().takeIf { response.isSuccessful }
+        } ?: return null
+        return releaseFromTagUrl(repository, finalUrl)
+    }
+
     private fun getDownloadLink(release: GithubRelease, isFoss: Boolean): String? {
         val map = release.assets.filter { it.name.endsWith(".apk") }.associate { asset ->
             BUILD_TYPES.find { "-$it" in asset.name } to asset.downloadLink
@@ -59,6 +78,24 @@ class ReleaseServiceImpl(
     }
 
     companion object {
+        /**
+         * The release a `https://github.com/<repo>/releases/tag/<tag>` address names, with the APK
+         * names the release workflow publishes (`kurotoon-<tag>-<abi>.apk` and `-universal`). The
+         * notes aren't on that page's address, so [GithubRelease.info] points to the release instead.
+         */
+        internal fun releaseFromTagUrl(repository: String, url: String): GithubRelease? {
+            val tag = url.substringAfter("/releases/tag/", "").substringBefore('?').substringBefore('#')
+                .takeIf { it.isNotBlank() && '/' !in it }
+                ?: return null
+            val download = "https://github.com/$repository/releases/download/$tag"
+            val assets = (BUILD_TYPES.filter { it != FOSS } + "universal").map { abi ->
+                val name = "kurotoon-$tag-$abi.apk"
+                GitHubAsset(name, "$download/$name")
+            }
+            val page = "https://github.com/$repository/releases/tag/$tag"
+            return GithubRelease(version = tag, info = "[Release notes]($page)", releaseLink = page, assets = assets)
+        }
+
         private const val FOSS = "foss"
         private val BUILD_TYPES = listOf(FOSS, "arm64-v8a", "armeabi-v7a", "x86_64", "x86")
 

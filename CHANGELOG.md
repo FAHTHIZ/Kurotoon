@@ -5,6 +5,10 @@ All notable changes to KuroToon are documented here. Versions follow
 
 ## [Unreleased]
 
+### Fixed
+- The app no longer crashes on Home after you open a source from Browse ("Key source-… was already used"). The last used source is listed twice for Browse, and Home and Tag everywhere turned both copies into rows with the same key
+- Checking for updates no longer fails with "HTTP error 403" on networks that share an address: when GitHub's API rate-limits the check, the app reads the latest release from the release page instead
+
 ## [0.24.0] - 2026-12-21
 
 ### Fixed
