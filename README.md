@@ -9,9 +9,9 @@ plays the episode music, and never asks for an account, a coin or a wait.
 
 <br>
 
-[![Download](https://img.shields.io/github/v/release/FAHTHIZ/Kurotoon?style=for-the-badge&label=Download&color=FF4757&labelColor=141418)](https://github.com/FAHTHIZ/Kurotoon/releases/latest)
+[![Download](https://img.shields.io/github/v/release/FenXtD/Kurotoon?style=for-the-badge&label=Download&color=FF4757&labelColor=141418)](https://github.com/FenXtD/Kurotoon/releases/latest)
 &nbsp;
-[![Build](https://img.shields.io/github/actions/workflow/status/FAHTHIZ/Kurotoon/build.yml?branch=main&style=for-the-badge&label=Build&labelColor=141418)](https://github.com/FAHTHIZ/Kurotoon/actions)
+[![Build](https://img.shields.io/github/actions/workflow/status/FenXtD/Kurotoon/build.yml?branch=main&style=for-the-badge&label=Build&labelColor=141418)](https://github.com/FenXtD/Kurotoon/actions)
 &nbsp;
 [![License](https://img.shields.io/badge/License-Apache--2.0-1B1B21?style=for-the-badge&labelColor=141418)](LICENSE)
 
@@ -295,7 +295,7 @@ and backups; everything you see and touch is KuroToon's own design language.
 
 ## Install
 
-1. **Download** the APK from the [latest release](https://github.com/FAHTHIZ/Kurotoon/releases/latest). Most phones
+1. **Download** the APK from the [latest release](https://github.com/FenXtD/Kurotoon/releases/latest). Most phones
    want `arm64-v8a`; `universal` works everywhere.
 2. **Set up.** Pick a theme and a folder for downloads and backups.
 3. **Add an extension store.** Open a `tachiyomi://add-repo?url=…` link, or go to
